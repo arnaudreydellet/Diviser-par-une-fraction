@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diviser par une fraction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Sora:wght@400;500;600;700;800&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=OpenDyslexic:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --navy:#1A2C4F; --navy-deep:#142340;
+      --gold:#C28A42; --gold-l:#D4A464; --gold-deep:#B47A35; --gold-dark:#8F5F26;
+      --gold-pale:rgba(212,164,100,.10); --gold-soft:rgba(212,164,100,.18); --gold-bg:rgba(212,164,100,.06);
+      --beige:#F4F2EE; --beige-l:#FAF8F4; --cream:#FDF9F0; --cream-l:#FEFCF5; --white:#FFFFFF;
+      --green:#15A362; --green-dark:#0E7348; --green-l:#E8F5EE;
+      --red:#D42626; --red-dark:#A11717; --red-l:#FEF2F2;
+      --text:#1A1311; --text2:#4A4036; --text3:#8A7F73;
+      --border:rgba(20,19,16,.10);
+      --r:12px; --rl:16px; --rxl:22px;
+    }
+
+    /* ══ MODE DYS ══ */
+    body.dys { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    body.dys .titre, body.dys .texte-intro, body.dys .consigne-f,
+    body.dys .btn, body.dys .feedback, body.dys .etape-texte,
+    body.dys .pedago, body.dys .ex-bulle-txt, body.dys .cours-titre-fiche h1 {
+      font-family:'OpenDyslexic',Arial,sans-serif !important;
+      line-height:1.9 !important;
+      word-spacing:.10em; letter-spacing:.02em;
+    }
+    body.dys .math-var { font-family:'OpenDyslexic',Arial,sans-serif !important; font-style:normal !important; }
+
+    /* ══ ANIMATIONS ══ */
+    @keyframes gradientWave { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    @keyframes btnGlow {
+      0%{box-shadow:0 0 0 0 rgba(194,138,66,0);}
+      50%{box-shadow:0 6px 20px rgba(194,138,66,.30),0 0 0 0 rgba(194,138,66,.10);}
+      100%{box-shadow:0 0 0 0 rgba(194,138,66,0);}
+    }
+    @keyframes slideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes popIn { 0%{opacity:0;transform:scale(.5)} 70%{transform:scale(1.12)} 100%{opacity:1;transform:scale(1)} }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(194,138,66,.45);} 50%{box-shadow:0 0 0 10px rgba(194,138,66,0);} }
+    @keyframes wrongShake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+
+    html { height:100%; }
+    body {
+      min-height:100vh; display:flex; align-items:flex-start; justify-content:center;
+      font-family:'Inter Tight', system-ui, -apple-system, sans-serif;
+      color:var(--text); background:var(--beige); overflow-y:auto;
+    }
+    :focus-visible { outline:2px solid var(--gold-deep); outline-offset:2px; }
+
+    /* ══ HEADER ══ */
+    .header {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      display:flex; align-items:center; justify-content:center;
+      padding:14px 64px;
+      background:rgba(244,242,238,.78);
+      backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--border);
+      animation:fadeUp .6s cubic-bezier(.22,1,.36,1) both;
+    }
+    .header-ligne {
+      font-size:13.5px; font-weight:500; color:var(--text2);
+      display:flex; align-items:center; gap:8px; letter-spacing:-.05px;
+      max-width:60vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+    .header-sep { color:var(--gold-deep); font-weight:700; }
+    .header-nom { font-family:'Sora', sans-serif; font-weight:700; color:var(--navy); letter-spacing:-.2px; }
+
+    .header-audio-toggle {
+      position:absolute; left:16px; width:38px; height:38px; border-radius:50%;
+      border:1.5px solid var(--border); background:rgba(255,255,255,.7);
+      font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+      transition:all .2s; padding:0; line-height:1;
+    }
+    .header-audio-toggle:hover { background:var(--gold-pale); border-color:var(--gold); transform:scale(1.05); }
+    .header-audio-toggle.active { background:linear-gradient(180deg,var(--gold-l),var(--gold-deep)); border-color:var(--gold-deep); color:#fff; box-shadow:0 4px 12px rgba(194,138,66,.30); }
+    .header-audio-toggle.active.speaking { animation:pulse 1.2s ease-in-out infinite; }
+    .header-audio-toggle:disabled { opacity:.45; cursor:not-allowed; }
+
+    .header-dys-toggle {
+      position:absolute; right:16px;
+      display:inline-flex; align-items:center; gap:7px;
+      padding:7px 13px; border-radius:999px; min-height:38px;
+      background:rgba(255,255,255,.7); border:1.5px solid var(--border);
+      font-family:'Inter Tight', sans-serif; font-size:11px; font-weight:700;
+      color:var(--text2); letter-spacing:.04em; cursor:pointer; transition:all .2s;
+    }
+    .header-dys-toggle .dot { width:7px; height:7px; border-radius:50%; background:var(--text3); transition:background .2s; }
+    .header-dys-toggle:hover { border-color:var(--gold); background:var(--gold-pale); }
+    .header-dys-toggle[aria-pressed="true"] { background:linear-gradient(180deg,var(--gold-l),var(--gold-deep)); border-color:var(--gold-deep); color:#fff; }
+    .header-dys-toggle[aria-pressed="true"] .dot { background:#fff; }
+
+    /* ══ AUDIO CARD (accueil) ══ */
+    .audio-toggle-card {
+      margin-top:4px; padding:10px 22px 10px 16px; border-radius:999px;
+      border:1.5px solid var(--gold-soft); background:var(--gold-pale);
+      font-family:'Inter Tight', sans-serif; font-size:13px; font-weight:600; color:var(--gold-deep);
+      cursor:pointer; display:inline-flex; align-items:center; gap:10px; letter-spacing:-.05px; transition:all .2s; min-height:44px;
+    }
+    .audio-toggle-card .ico { font-size:16px; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(255,255,255,.8); }
+    .audio-toggle-card:hover { background:var(--gold-soft); border-color:var(--gold); transform:translateY(-1px); }
+    .audio-toggle-card.active { background:linear-gradient(180deg,var(--gold-l),var(--gold-deep)); border-color:var(--gold-deep); color:#fff; }
+    .audio-toggle-card.active .ico { background:rgba(255,255,255,.25); }
+    .audio-toggle-card.active.speaking { animation:pulse 1.2s ease-in-out infinite; }
+    .audio-toggle-card:disabled { opacity:.5; cursor:not-allowed; }
+    body.dys .audio-toggle-card { font-family:'OpenDyslexic', Arial, sans-serif !important; }
+
+    /* ══ ÉCRANS ══ */
+    .ecran { display:flex; align-items:flex-start; justify-content:center; width:100%; min-height:100vh; padding-top:84px; padding-bottom:44px; }
+    .ecran.cache { display:none; }
+    .fond-vert { background:linear-gradient(135deg,#E8F5EE 0%,#F4F2EE 50%,#FAF8F4 100%); background-size:200% 200%; animation:gradientWave 18s ease infinite; }
+    .fond-chaud { background:linear-gradient(135deg,var(--cream) 0%,var(--beige) 50%,var(--cream-l) 100%); background-size:200% 200%; animation:gradientWave 22s ease infinite; }
+
+    /* ══ CARTES ══ */
+    .carte {
+      background:rgba(255,255,255,.85); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+      border:1px solid var(--border); border-radius:var(--rxl); padding:44px 38px;
+      max-width:520px; width:90%; box-shadow:0 14px 48px rgba(0,0,0,.06);
+      display:flex; flex-direction:column; align-items:center; gap:18px; text-align:center;
+      margin:auto 0;
+    }
+    .anime { animation:fadeUp .7s cubic-bezier(.22,1,.36,1) both; }
+    .badge {
+      display:inline-flex; padding:6px 14px; border-radius:999px;
+      background:var(--gold-pale); border:1px solid var(--gold-soft);
+      font-family:'Inter Tight', sans-serif; font-size:11px; font-weight:700; color:var(--gold-deep);
+      letter-spacing:.10em; text-transform:uppercase;
+    }
+    .titre {
+      font-family:'Fraunces', serif; font-style:italic;
+      font-size:clamp(26px,4.2vw,36px); font-weight:500; color:var(--navy);
+      line-height:1.14; letter-spacing:-.5px;
+    }
+    .accent { color:var(--gold-deep); font-weight:600; }
+    .texte-intro { font-family:'Inter Tight', sans-serif; font-size:15px; font-weight:500; color:var(--text2); line-height:1.6; letter-spacing:-.05px; }
+
+    .btn {
+      font-family:'Inter Tight', sans-serif; padding:14px 36px; border-radius:var(--r); border:none;
+      background:linear-gradient(180deg,var(--gold-l),var(--gold-deep));
+      font-size:14px; font-weight:700; color:#fff; cursor:pointer; letter-spacing:-.05px;
+      animation:btnGlow 2.2s ease-in-out infinite; transition:transform .15s, box-shadow .2s; min-height:44px;
+    }
+    .btn:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(194,138,66,.35); }
+
+    /* ══ CARTE COURS / RÈGLE ══ */
+    .cours-carte {
+      background:rgba(255,255,255,.85); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+      border:1px solid var(--border); border-radius:var(--rxl); padding:34px 28px;
+      max-width:760px; width:92%; box-shadow:0 14px 48px rgba(0,0,0,.06);
+      display:flex; flex-direction:column; align-items:center; gap:20px;
+      animation:fadeUp .7s cubic-bezier(.22,1,.36,1) both;
+    }
+    .cours-carte-wide { max-width:880px !important; width:94% !important; }
+    .cours-titre-fiche { width:100%; text-align:center; margin-bottom:2px; }
+    .cours-titre-fiche h1 {
+      font-family:'Fraunces', serif; font-style:italic; font-weight:500;
+      font-size:clamp(20px,3vw,28px); color:var(--navy); line-height:1.16; letter-spacing:-.5px;
+    }
+    .cours-titre-fiche h1 .accent { color:var(--gold-deep); font-weight:600; }
+    .cours-titre-fiche .sous { font-family:'Inter Tight', sans-serif; font-size:12.5px; font-weight:600; color:var(--text3); margin-top:5px; letter-spacing:-.05px; }
+    body.dys .cours-titre-fiche .sous { font-family:'OpenDyslexic', Arial, sans-serif !important; }
+
+    .cours-prog-header { width:100%; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+    .cours-prog-badge { padding:6px 14px; border-radius:999px; background:var(--gold-pale); border:1px solid var(--gold-soft); font-family:'Inter Tight', sans-serif; font-size:11px; font-weight:700; color:var(--gold-deep); letter-spacing:.10em; text-transform:uppercase; }
+    .cours-prog-num { font-family:'Inter Tight', sans-serif; font-size:12.5px; font-weight:600; color:var(--text3); letter-spacing:-.05px; }
+    .cours-prog-track { width:100%; height:5px; background:rgba(20,19,16,.05); border-radius:999px; overflow:hidden; margin-top:-6px; }
+    .cours-prog-fill { height:100%; background:linear-gradient(90deg,var(--gold-l),var(--gold-deep)); border-radius:999px; transition:width .5s cubic-bezier(.22,1,.36,1); width:0%; }
+
+    /* entête de partie (règle) */
+    .part-entete { width:100%; text-align:left; }
+    .part-entete .bars { display:flex; gap:5px; width:120px; flex:none; }
+    .part-entete .bars > div { flex:1; border-radius:3px; }
+    .part-entete .row { display:flex; align-items:center; gap:13px; margin-bottom:7px; }
+    .part-entete .lab { font-family:'Inter Tight',sans-serif; font-weight:800; font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--gold-deep); }
+    .part-entete .ptitle { font-family:'Fraunces',Georgia,serif; font-weight:700; font-size:clamp(20px,4.6vw,25px); color:var(--gold-deep); line-height:1.2; }
+
+    /* ══ SECTION ANIMÉE / TRAVAIL ══ */
+    .anim-section {
+      width:100%; background:var(--gold-bg); border:1px solid var(--gold-soft); border-radius:var(--rl);
+      padding:20px 18px 18px; display:flex; flex-direction:column; align-items:center; gap:14px;
+      box-shadow:0 10px 30px rgba(120,90,40,.07);
+    }
+    .anim-section-label { font-family:'Inter Tight', sans-serif; font-size:10px; font-weight:700; color:var(--gold-deep); letter-spacing:.22em; text-transform:uppercase; align-self:flex-start; }
+
+    .mexpr {
+      font-family:'Sora', sans-serif; font-weight:700; color:var(--navy);
+      font-size:clamp(30px,6.4vw,46px); line-height:1.4; letter-spacing:-.5px;
+      text-align:center; display:block; width:100%; word-break:break-word; overflow-wrap:break-word;
+      min-height:1.4em; padding:4px 0; transition:opacity .22s ease;
+    }
+    .mexpr-sm { font-size:clamp(26px,5.6vw,38px); }
+    .opt-lbl, .aexpr { display:inline-block; }
+    .math-var { font-family:'Fraunces','Cambria Math',Georgia,serif; font-style:italic; }
+    .mexpr sup, .pedago sup, .feedback sup, .recap sup { font-size:.60em; vertical-align:.55em; line-height:0; }
+    .op-sp { margin:0 .26em; }
+    .op-min { margin:0 .17em; }
+    .pop { display:inline-block; animation:popIn .45s cubic-bezier(.22,1,.36,1) both; }
+
+    .etape-bulle { width:100%; background:rgba(255,255,255,.85); border-radius:var(--rl); padding:14px 18px; animation:slideUp .4s cubic-bezier(.22,1,.36,1) both; }
+    .pedago {
+      font-family:'Inter Tight', sans-serif; font-size:15px; font-weight:600; color:var(--text);
+      line-height:1.65; letter-spacing:-.05px; text-align:center;
+    }
+    .pedago .acc { font-weight:700; color:var(--gold-deep); }
+    .pedago:empty { display:none; }
+    /* surlignage pédagogique : aplat coloré ambré derrière les mots-clés (vrai surligneur) */
+    .pedago-key {
+      display:inline;
+      padding:.02em .20em; font-weight:750; color:var(--navy-deep);
+      background:linear-gradient(transparent 14%, rgba(226,170,70,.50) 14%, rgba(226,170,70,.50) 90%, transparent 90%);
+      box-decoration-break:clone; -webkit-box-decoration-break:clone;
+      border-radius:.22em;
+    }
+    body.dys .pedago-key {
+      font-family:'OpenDyslexic',Arial,sans-serif !important;
+      background:linear-gradient(transparent 26%, rgba(226,170,70,.50) 26%, rgba(226,170,70,.50) 92%, transparent 92%);
+    }
+    @media (max-width:430px){ .pedago { font-size:14.5px; } }
+
+    .btn-etape {
+      font-family:'Inter Tight', sans-serif; padding:11px 26px; border-radius:999px; border:none;
+      background:linear-gradient(180deg,var(--gold-l),var(--gold-deep)); font-size:13.5px; font-weight:700;
+      color:#fff; cursor:pointer; letter-spacing:-.05px; transition:all .2s; box-shadow:0 4px 12px rgba(194,138,66,.22); min-height:44px;
+    }
+    .btn-etape:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(194,138,66,.32); }
+    .btn-next {
+      font-family:'Inter Tight', sans-serif; padding:11px 26px; border-radius:999px; border:1.5px solid var(--gold);
+      background:transparent; font-size:13px; font-weight:700; color:var(--gold-deep); cursor:pointer;
+      letter-spacing:.02em; transition:all .2s; min-height:44px; animation:slideUp .4s cubic-bezier(.22,1,.36,1) both;
+    }
+    .btn-next:hover { background:var(--gold); color:#fff; transform:translateY(-1px); box-shadow:0 4px 12px rgba(194,138,66,.25); }
+
+    .btn-compris-wrap { width:100%; display:flex; justify-content:center; margin-top:6px; }
+    .btn-compris {
+      font-family:'Inter Tight', sans-serif; padding:14px 32px; border-radius:var(--r); border:none;
+      background:linear-gradient(180deg,var(--gold-l),var(--gold-deep)); font-size:13.5px; font-weight:700; color:#fff;
+      cursor:pointer; letter-spacing:-.05px; animation:btnGlow 2.2s ease-in-out infinite; transition:transform .15s, box-shadow .2s; min-height:44px;
+    }
+    .btn-compris:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(194,138,66,.35); }
+
+    .work-zone { width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; }
+    .opt-col { display:flex; flex-direction:column; gap:10px; width:100%; max-width:460px;  margin-left:auto; margin-right:auto;}
+    .mini-consigne { font-family:'Inter Tight',sans-serif; font-size:13.5px; font-weight:700; color:var(--gold-dark); text-align:center; letter-spacing:-.05px; }
+    body.dys .mini-consigne { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+
+    /* QCM / sélection unique options */
+    .sc-opt {
+      width:100%; padding:13px 18px; border-radius:13px; border:2.5px solid var(--gold-deep);
+      background:rgba(255,255,255,.92); cursor:pointer; transition:all .16s;
+      font-family:'Sora', sans-serif; font-size:21px; font-weight:700; color:var(--navy);
+      text-align:center; line-height:1.3; display:flex; align-items:center; justify-content:center; gap:8px; min-height:52px;
+    }
+    .sc-opt .opt-key { font-family:'Inter Tight',sans-serif; font-size:12px; font-weight:800; color:var(--gold-dark); background:var(--gold-pale); border-radius:7px; padding:2px 8px; flex:none; }
+    .sc-opt:hover:not(:disabled) { background:var(--gold-pale); transform:translateY(-2px); }
+    .sc-opt:active:not(:disabled) { transform:translateY(0); }
+    .sc-opt.cl-ok { background:linear-gradient(180deg,rgba(21,163,98,.20),rgba(14,115,72,.30)); border-color:var(--green-dark); color:var(--green-dark); pointer-events:none; }
+    .sc-opt.cl-ok::after { content:'✓'; font-family:'Inter Tight',sans-serif; }
+    .sc-opt.cl-wrong { animation:wrongShake .4s ease; border-color:var(--red-dark); color:var(--red-dark); opacity:.85; }
+    .sc-opt:disabled { cursor:not-allowed; }
+    .sc-opt.chosen { background:rgba(26,44,79,.10); border-color:var(--navy); color:var(--navy); }
+    .sc-opt.chosen .opt-key { background:rgba(26,44,79,.14); color:var(--navy); }
+    .sc-opt.chosen::after { content:'●'; font-family:'Inter Tight',sans-serif; font-size:13px; }
+
+    /* champ de saisie générique */
+    .lit-input {
+      padding:13px 14px; border-radius:13px; border:3px solid var(--gold-deep); background:rgba(255,255,255,.96);
+      font-family:'Sora', sans-serif; font-size:28px; font-weight:700; color:var(--navy); text-align:center;
+      outline:none; transition:all .16s; box-shadow:0 4px 12px rgba(194,138,66,.16);
+    }
+    .lit-input:focus { border-color:var(--navy); box-shadow:0 0 0 4px rgba(212,164,100,.22); }
+    .lit-input.cl-ok { background:linear-gradient(180deg,rgba(21,163,98,.18),rgba(14,115,72,.26)); border-color:var(--green-dark); color:var(--green-dark); }
+    .lit-input.cl-wrong { animation:wrongShake .4s ease; border-color:var(--red-dark); }
+    .lit-input:disabled { cursor:not-allowed; }
+    body.dys .lit-input { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    .val-btn {
+      padding:13px 24px; border-radius:13px; border:none; cursor:pointer;
+      background:linear-gradient(180deg,#D9A441,#C2823F); color:#fff;
+      font-family:'Inter Tight', sans-serif; font-weight:800; font-size:15px; letter-spacing:.02em;
+      box-shadow:0 4px 12px rgba(194,138,66,.28); transition:all .16s; min-height:50px;
+    }
+    .val-btn:hover:not(:disabled) { transform:translateY(-2px); }
+    .val-btn:disabled { opacity:.5; cursor:not-allowed; }
+    .saisie-line { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:center; margin-top:16px; }
+
+    /* ══ COMPOSANT FRACTION (inline-grid : numérateur / barre / dénominateur) ══ */
+    .frac {
+      display:inline-grid; grid-auto-rows:auto; justify-items:center; align-items:center;
+      vertical-align:middle; line-height:1.05; white-space:nowrap;
+      font-family:'Sora',sans-serif; font-weight:700; color:var(--navy);
+    }
+    .frac > .frac-num, .frac > .frac-den { display:block; padding:0 .22em; }
+    .frac > .frac-bar { width:100%; height:.10em; min-height:3px; background:currentColor; border-radius:2px; margin:.14em 0; }
+    .frac-xl { font-size:clamp(34px,8.4vw,54px); }
+    .frac-lg { font-size:clamp(28px,6.6vw,42px); }
+    .frac-md { font-size:clamp(22px,5vw,32px); }
+    .frac-sm { font-size:.92em; }
+    body.dys .frac { font-family:'OpenDyslexic',Arial,sans-serif !important; line-height:1.18; }
+    body.dys .frac > .frac-bar { margin:.22em 0; min-height:4px; }
+    body.dys .frac > .frac-num, body.dys .frac > .frac-den { padding:0 .3em; }
+
+    /* fraction avec champs de saisie (numérateur / dénominateur vides) */
+    .fracfields-line { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
+    .fracfields-prefix { font-family:'Sora',sans-serif; font-weight:700; color:var(--navy); font-size:clamp(24px,5vw,34px); }
+    body.dys .fracfields-prefix { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    .frac-fields { display:inline-grid; grid-auto-rows:auto; justify-items:center; align-items:center; vertical-align:middle; }
+    .frac-fields > .frac-bar { width:100%; min-width:64px; height:4px; min-height:4px; background:var(--gold-deep); border-radius:2px; margin:8px 0; }
+    .frac-inp {
+      width:64px; height:54px; text-align:center; border-radius:11px; border:3px solid var(--gold-deep);
+      background:rgba(255,255,255,.96); font-family:'Sora',sans-serif; font-size:26px; font-weight:700; color:var(--navy);
+      outline:none; transition:all .16s; box-shadow:0 4px 12px rgba(194,138,66,.16);
+    }
+    .frac-inp:focus { border-color:var(--navy); box-shadow:0 0 0 4px rgba(212,164,100,.22); }
+    .frac-inp.cl-ok { background:linear-gradient(180deg,rgba(21,163,98,.18),rgba(14,115,72,.26)); border-color:var(--green-dark); color:var(--green-dark); }
+    .frac-inp.cl-wrong { animation:wrongShake .4s ease; border-color:var(--red-dark); }
+    .frac-inp:disabled { cursor:not-allowed; }
+    body.dys .frac-inp { font-family:'OpenDyslexic',Arial,sans-serif !important; height:60px; }
+
+    /* nombres cliquables (repérage numérateur / dénominateur) */
+    .frac-holder { display:flex; justify-content:center; width:100%; }
+    .numtile {
+      display:inline-flex; align-items:center; justify-content:center; min-width:48px; min-height:48px;
+      padding:4px 12px; border-radius:12px; cursor:pointer; vertical-align:middle;
+      border:2.5px solid var(--gold-deep); background:rgba(255,255,255,.92);
+      font-family:'Sora',sans-serif; font-weight:700; color:var(--navy); font-size:.92em;
+      transition:all .16s; box-shadow:0 4px 12px rgba(194,138,66,.16);
+    }
+    .numtile:hover:not(:disabled) { transform:translateY(-2px); background:var(--gold-pale); }
+    .numtile[aria-pressed="true"] { border-color:var(--navy); background:rgba(26,44,79,.10); box-shadow:0 0 0 3px rgba(26,44,79,.12); }
+    .numtile.cl-ok { border-color:var(--green-dark); background:linear-gradient(180deg,rgba(21,163,98,.18),rgba(14,115,72,.26)); color:var(--green-dark); cursor:default; box-shadow:none; }
+    .numtile.cl-wrong { animation:wrongShake .4s ease; border-color:var(--red-dark); color:var(--red-dark); }
+    .numtile:disabled { cursor:default; }
+    body.dys .numtile { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    .frac-caps { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:2px; }
+    .frac-caps span { font-family:'Inter Tight',sans-serif; font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--gold-dark); background:var(--gold-pale); border:1px solid var(--gold-soft); border-radius:999px; padding:4px 11px; }
+    body.dys .frac-caps span { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+
+    /* deux emplacements (repérage avec Valider) */
+    .role-slots { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; width:100%; }
+    .role-slot { flex:0 1 180px; min-width:150px; background:var(--cream); border:1.5px solid var(--gold-soft); border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+    .role-slot .rs-lab { font-family:'Inter Tight',sans-serif; font-size:10px; font-weight:800; letter-spacing:.10em; text-transform:uppercase; color:var(--text3); }
+    .role-slot .rs-val { font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:var(--gold-dark); min-height:30px; }
+    .role-slot .rs-val.empty { color:var(--text3); }
+    body.dys .role-slot .rs-lab, body.dys .role-slot .rs-val { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+
+    /* lignes mathématiques structurées (division, égalité) */
+    .struct-expr { font-family:'Sora',sans-serif; font-weight:700; color:var(--navy); font-size:clamp(24px,5.2vw,36px); line-height:1.5; text-align:center; letter-spacing:-.5px; word-break:break-word; }
+    .eqrow {width:100%;  display:flex; align-items:center; justify-content:center; gap:.18em; flex-wrap:wrap; font-family:'Sora',sans-serif; font-weight:700; color:var(--navy); font-size:clamp(26px,6vw,40px); }
+    .expr-box { display:inline-block; border:2.5px solid var(--gold-deep); border-radius:14px; padding:6px 16px; background:rgba(255,248,236,.7); }
+    body.dys .struct-expr, body.dys .eqrow {width:100%;  font-family:'OpenDyslexic',Arial,sans-serif !important; }
+
+    .subst-stack { display:flex; flex-direction:column; align-items:center; gap:8px; width:100%; }
+    .subst-line {
+      font-family:'Sora',sans-serif; font-weight:700; color:var(--navy);
+      font-size:clamp(22px,5vw,32px); line-height:1.4; letter-spacing:-.5px; text-align:center;
+      word-break:break-word; overflow-wrap:break-word; transition:opacity .25s ease;
+    }
+    .subst-line.dim { opacity:.42; font-size:clamp(18px,4.1vw,26px); }
+    .subst-line.fresh { animation:slideUp .4s cubic-bezier(.22,1,.36,1) both; }
+
+    /* ══ DIVISER PAR UNE FRACTION : quotient, inverse du diviseur, transformation ══ */
+    .eqrow {width:100%;  display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; }
+    .op-sign { font-family:'Sora',sans-serif; font-weight:800; font-size:24px; color:var(--navy); line-height:1; }
+    .et-sep { font-family:'Inter Tight',sans-serif; font-weight:700; color:var(--text2); padding:0 4px; }
+    body.dys .op-sign, body.dys .et-sep { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    /* fraction signée : « − » rattaché à la fraction entière (insécable) */
+    .sfrac { display:inline-flex; align-items:center; white-space:nowrap; vertical-align:middle; }
+    .sfrac .sfrac-neg { font-family:'Sora',sans-serif; font-weight:800; color:var(--navy); margin-right:3px; }
+    .sfrac.sf-lg .sfrac-neg { font-size:30px; } .sfrac.sf-md .sfrac-neg { font-size:23px; } .sfrac.sf-sm .sfrac-neg { font-size:18px; }
+    body.dys .sfrac .sfrac-neg { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    .num-big { font-family:'Sora',sans-serif; font-weight:800; color:var(--navy); white-space:nowrap; }
+    .num-big.nb-xl { font-size:40px; } .num-big.nb-lg { font-size:30px; } .num-big.nb-md { font-size:23px; }
+    body.dys .num-big { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    /* paire / flèche d'inverse (deux composants complets, jamais de retournement) */
+    .inv-pair { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
+    .inv-arrow { display:inline-flex; flex-direction:column; align-items:center; gap:2px; color:var(--gold-deep); }
+    .inv-arrow .ia-sym { font-family:'Sora',sans-serif; font-weight:800; font-size:22px; line-height:1; }
+    .inv-arrow .ia-lab { font-family:'Inter Tight',sans-serif; font-weight:800; font-size:9.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--gold-dark); white-space:nowrap; }
+    body.dys .inv-arrow .ia-sym, body.dys .inv-arrow .ia-lab { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    /* carte de fraction sélectionnable (identifier le diviseur) */
+    .frac-card { border:2px solid var(--gold-soft); border-radius:12px; background:rgba(255,255,255,.8); padding:9px 15px; cursor:pointer; transition:all .14s; min-height:44px; }
+    .frac-card.sel { border-color:var(--navy); background:var(--gold-pale); box-shadow:0 0 0 3px rgba(26,44,79,.10); }
+    .frac-card.cl-ok { border-color:var(--green-dark); background:linear-gradient(180deg,rgba(21,163,98,.16),rgba(14,115,72,.20)); }
+    .frac-card.cl-wrong { animation:wrongShake .4s ease; border-color:var(--red-dark); }
+    /* cartes d'information : première fraction conservée / diviseur inversé */
+    .kf-cards { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .kf-card { display:flex; flex-direction:column; gap:6px; align-items:center; background:rgba(255,255,255,.72); border:1px solid var(--gold-soft); border-radius:13px; padding:10px 16px; }
+    .kf-card .kf-lab { font-family:'Inter Tight',sans-serif; font-weight:800; font-size:10px; letter-spacing:.04em; text-transform:uppercase; color:var(--text3); text-align:center; }
+    body.dys .kf-card .kf-lab { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    /* blocs de produit numérateur / dénominateur */
+    .prod-blocks { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .prod-card { display:flex; flex-direction:column; gap:6px; align-items:center; background:rgba(255,255,255,.72); border:1px solid var(--gold-soft); border-radius:13px; padding:10px 16px; }
+    .prod-card .pc-lab { font-family:'Inter Tight',sans-serif; font-weight:800; font-size:10px; letter-spacing:.05em; text-transform:uppercase; color:var(--text3); }
+    .prod-card .pc-calc { font-family:'Sora',sans-serif; font-weight:800; font-size:20px; color:var(--navy); white-space:nowrap; }
+    body.dys .prod-card .pc-lab, body.dys .prod-card .pc-calc { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    /* blocs de division (simplification) */
+    .div-blocks { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .div-card { display:flex; flex-direction:column; gap:4px; align-items:center; background:var(--gold-pale); border:1px solid var(--gold-soft); border-radius:11px; padding:8px 13px; }
+    .div-card .dc-lab { font-family:'Inter Tight',sans-serif; font-weight:800; font-size:9.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--gold-dark); }
+    .div-card .dc-eq { font-family:'Sora',sans-serif; font-weight:700; font-size:15px; color:var(--navy); white-space:nowrap; }
+    body.dys .div-card .dc-lab, body.dys .div-card .dc-eq { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    .dc-badge { display:inline-flex; align-items:center; gap:8px; background:var(--gold-pale); color:var(--gold-dark); border:1px solid var(--gold-soft); border-radius:999px; padding:7px 16px; font-family:'Inter Tight',sans-serif; font-weight:800; font-size:13px; }
+    body.dys .dc-badge { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    /* note rouge (division impossible) — carte normale, jamais taille de titre */
+    .note-red { display:flex; align-items:center; gap:10px; background:rgba(176,58,46,.08); border:1px solid rgba(176,58,46,.30); border-radius:12px; padding:11px 15px; font-family:'Inter Tight',sans-serif; font-weight:700; font-size:14px; color:var(--red-dark); max-width:480px; margin:0 auto; }
+    body.dys .note-red { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    /* bandes de mesure (Partie 1) ; origine par motif + libellé, jamais couleur seule */
+    .mes-band { display:grid; gap:2px; width:min(300px,100%); margin:6px auto; }
+    .mes-cell { height:30px; border-radius:3px; background:var(--cream); box-shadow:inset 0 0 0 1px rgba(120,110,95,.3); position:relative; }
+    .mes-cell.on { background:var(--gold-pale); box-shadow:inset 0 0 0 2px var(--gold-deep); }
+    .mes-cell.grp { background:repeating-linear-gradient(-45deg,#e8eef7,#e8eef7 4px,#bcd0ea 4px,#bcd0ea 8px); }
+    .mes-lab { font-family:'Inter Tight',sans-serif; font-weight:800; font-size:10px; letter-spacing:.03em; text-transform:uppercase; color:var(--text3); text-align:center; margin-top:3px; }
+    body.dys .mes-lab { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    /* lignes de calcul */
+    .calc-row { display:flex; align-items:baseline; justify-content:center; gap:9px; flex-wrap:wrap; }
+    .calc-row .calc-pre { font-family:'Sora',sans-serif; font-weight:700; font-size:21px; color:var(--navy); white-space:nowrap; }
+    .calc-inp { width:96px !important; text-align:center; }
+    body.dys .calc-row .calc-pre { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    .calc-stack { display:flex; flex-direction:column; gap:7px; align-items:center; width:100%; }
+    .calc-disp { font-family:'Sora',sans-serif; font-weight:700; font-size:19px; color:var(--navy); white-space:nowrap; }
+    body.dys .calc-disp { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    .frac .frac-inp { width:56px; }
+    .frac-inp.signed { width:64px; }
+    .miss-tags { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:6px; }
+    .miss-tags span { font-family:'Inter Tight',sans-serif; font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--gold-dark); background:var(--gold-pale); border:1px solid var(--gold-soft); border-radius:999px; padding:4px 11px; }
+    body.dys .miss-tags span { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    .res-eq { font-family:'Sora',sans-serif; font-weight:800; font-size:20px; color:var(--gold-dark); }
+    /* jetons sélectionnables */
+    .tok { min-width:30px; min-height:30px; border:2px solid transparent; border-radius:8px; background:transparent; font:inherit; cursor:pointer; padding:1px 5px; transition:all .14s; }
+    .tok[aria-pressed="true"] { border-color:var(--navy); background:rgba(26,44,79,.12); box-shadow:0 0 0 2px rgba(26,44,79,.10); }
+    .tok.cl-ok { border-color:var(--green-dark); background:linear-gradient(180deg,rgba(21,163,98,.18),rgba(14,115,72,.24)); }
+    .tok.cl-wrong { animation:wrongShake .4s ease; border-color:var(--red-dark); }
+    .nd-tags { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:6px; }
+    .nd-tags span { font-family:'Inter Tight',sans-serif; font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--gold-dark); background:var(--gold-pale); border:1px solid var(--gold-soft); border-radius:999px; padding:4px 11px; }
+    body.dys .nd-tags span { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+
+
+    /* feedback */
+    .feedback {
+      width:100%; min-height:0; padding:0; font-family:'Inter Tight', sans-serif; font-size:14px; font-weight:600;
+      text-align:center; opacity:0; transition:opacity .3s; border-radius:10px; line-height:1.5;
+    }
+    .feedback.show { opacity:1; padding:10px 16px; }
+    .feedback.ok { background:rgba(21,163,98,.13); color:var(--green-dark); }
+    .feedback.err { background:rgba(212,38,38,.10); color:var(--red-dark); }
+    .feedback.struct { background:rgba(194,138,66,.12); color:var(--gold-dark); }
+    .feedback.fb-neutral { color:var(--text2); background:rgba(26,44,79,.06); }
+
+    /* ══ ÉCRAN EXERCICES ══ */
+    .exo-work { width:100%; background:var(--gold-bg); border:1px solid var(--gold-soft); border-radius:16px; padding:24px 18px; display:flex; flex-direction:column; align-items:center; gap:15px; }
+    .exo-sit { font-family:'Inter Tight',sans-serif; font-size:11px; font-weight:700; color:var(--text3); letter-spacing:.12em; text-transform:uppercase; text-align:center; }
+    .exo-consigne { font-family:'Inter Tight',sans-serif; font-size:15.5px; font-weight:700; color:var(--text); text-align:center; letter-spacing:-.05px; line-height:1.5; }
+
+    /* ══ ON RETIENT (trace) ══ */
+    .recap { width:100%; max-width:640px; margin:0 auto; text-align:center; font-family:'Inter Tight',sans-serif; color:var(--navy); }
+    .recap-card { background:linear-gradient(180deg,#FFF8EC,#FBEDD2); border:1.5px solid rgba(194,138,66,.5); border-radius:18px; padding:16px 18px; margin-bottom:14px; }
+    .recap-eq { font-family:'Sora',sans-serif; font-weight:700; font-size:clamp(20px,4.6vw,26px); color:var(--navy); }
+    .recap-lab { font-family:'Inter Tight',sans-serif; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text3); margin:4px 0 10px; }
+    .recap-list { text-align:left; max-width:560px; margin:0 auto 14px; padding-left:1.2em; font-size:14px; line-height:1.85; color:var(--navy); }
+    .recap-list li { margin-bottom:6px; }
+    .recap-cards { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; width:100%; margin-bottom:14px; }
+    .recap-fcard { flex:1 1 150px; max-width:210px; background:var(--cream); border:1.5px solid var(--gold-soft); border-radius:14px; padding:12px 10px; display:flex; flex-direction:column; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(194,138,66,.10); }
+    .recap-fcard .rf-cap { font-family:'Inter Tight',sans-serif; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--gold-dark); }
+    .recap-fcard .rf-txt { font-family:'Inter Tight',sans-serif; font-size:12.5px; font-weight:600; color:var(--navy); line-height:1.45; }
+    body.dys .recap-fcard .rf-cap, body.dys .recap-fcard .rf-txt { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+    .recap-warn { display:block; background:rgba(194,138,66,.14); border:1px solid rgba(194,138,66,.4); border-radius:12px; padding:9px 15px; font-size:12.5px; font-weight:600; color:#8a5a1e; max-width:560px; margin:6px auto 0; line-height:1.5; }
+    body.dys .recap-list, body.dys .recap-warn { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+
+    /* ══ QUIZ ══ */
+    .quiz-carte {
+      background:rgba(255,255,255,.85); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+      border:1px solid var(--border); border-radius:var(--rxl); padding:34px 28px; max-width:640px; width:92%;
+      box-shadow:0 14px 48px rgba(0,0,0,.06); display:flex; flex-direction:column; align-items:center; gap:20px;
+      animation:fadeUp .7s cubic-bezier(.22,1,.36,1) both;
+    }
+    .prog-wrap { width:100%; display:flex; flex-direction:column; gap:8px; }
+    .prog-label { font-family:'Inter Tight', sans-serif; font-size:11.5px; font-weight:700; color:var(--gold-deep); letter-spacing:.08em; text-transform:uppercase; }
+    .prog-track { width:100%; height:6px; background:rgba(20,19,16,.06); border-radius:999px; overflow:hidden; }
+    .prog-fill { height:100%; background:linear-gradient(90deg,var(--gold-l),var(--gold-deep)); border-radius:999px; transition:width .5s cubic-bezier(.22,1,.36,1); width:0%; }
+    .consigne-f { font-family:'Fraunces', Georgia, serif; font-size:21px; font-weight:600; color:var(--navy); text-align:center; line-height:1.35; }
+    body.dys .consigne-f { font-family:'OpenDyslexic', Arial, sans-serif !important; }
+    .quiz-btn-val { font-family:'Inter Tight', sans-serif; padding:12px 32px; border-radius:var(--r); border:none; background:linear-gradient(180deg,var(--gold-l),var(--gold-deep)); font-size:13.5px; font-weight:700; color:#fff; cursor:pointer; letter-spacing:-.05px; box-shadow:0 4px 12px rgba(194,138,66,.22); transition:all .2s; min-height:44px; }
+    .quiz-btn-val:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(194,138,66,.32); }
+
+    /* ══ ÉCRAN FINAL ══ */
+    .final-results { width:100%; display:flex; flex-direction:column; gap:7px; text-align:left; margin-top:4px; }
+    .fr-item { display:flex; align-items:flex-start; gap:9px; padding:9px 12px; border-radius:10px; background:rgba(255,255,255,.6); border:1px solid var(--border); font-family:'Inter Tight',sans-serif; font-size:12.5px; line-height:1.5; color:var(--text); }
+    .fr-item .ico { flex:none; font-weight:800; width:18px; text-align:center; }
+    .fr-item.ok .ico { color:var(--green-dark); }
+    .fr-item.no .ico { color:var(--red-dark); }
+    .fr-item .corr { color:var(--text2); }
+    .fr-item .corr b { color:var(--navy); font-weight:700; }
+    .fr-item .frac { font-size:17px; }
+    body.dys .fr-item { font-family:'OpenDyslexic',Arial,sans-serif !important; }
+
+    .miss-pill { display:inline-block; padding:6px 15px; border-radius:999px; font-family:'Inter Tight', sans-serif; font-size:11.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+
+    /* ══ RESPONSIVE ══ */
+    @media (max-width:560px){
+      .header { padding:12px 56px; }
+      .cours-carte, .quiz-carte { padding:28px 18px; }
+      .carte { padding:34px 22px; }
+    }
+    @media (max-width:380px){
+      .sc-opt { font-size:18px; }
+      .mes-band { width:min(280px,100%); }
+    }
+
+    @media (prefers-reduced-motion:reduce){
+      *, *::before, *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+      .fond-vert, .fond-chaud { animation:none; }
+      .mexpr { transition:none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-ligne">
+      <span id="header-lycee">—</span><span class="header-sep">·</span>
+      <span id="header-classe">—</span><span class="header-sep">·</span>
+      <span class="header-nom" id="header-nom">—</span>
+    </div>
+    <button class="header-audio-toggle" id="header-audio-toggle" onclick="toggleAudioMode()" title="Activer la lecture audio" aria-label="Activer la lecture audio">🔇</button>
+    <button class="header-dys-toggle" id="dys-toggle" onclick="toggleDys()" aria-pressed="false" aria-label="Activer le mode DYS">
+      <span class="dot" aria-hidden="true"></span><span class="lbl">Mode DYS</span>
+    </button>
+  </div>
+
+  <!-- CHARGEMENT -->
+  <div class="ecran fond-vert" id="ecran-chargement">
+    <div class="carte anime">
+      <div class="badge">Fiche remédiation</div>
+      <div class="titre">Chargement<br><span class="accent">en cours…</span></div>
+    </div>
+  </div>
+
+  <!-- ACCUEIL -->
+  <div class="ecran fond-vert cache" id="ecran-accueil">
+    <div class="carte anime">
+      <div class="badge">Fractions · 4ᵉ</div>
+      <h1 class="titre"><span class="accent">Diviser</span> par une fraction</h1>
+      <button class="audio-toggle-card" id="audio-toggle-card" onclick="toggleAudioMode()" aria-label="Activer la lecture audio">
+        <span class="ico" aria-hidden="true">🔇</span>
+        <span class="lbl">Activer la lecture audio</span>
+      </button>
+      <button class="btn" id="btn-commencer" onclick="goRegle()">Commencer</button>
+    </div>
+  </div>
+
+  <!-- RÈGLE (3 parties) -->
+  <div class="ecran fond-chaud cache" id="ecran-regle">
+    <div class="cours-carte cours-carte-wide">
+      <div class="cours-titre-fiche">
+        <h1><span class="accent">Diviser</span> par une fraction</h1>
+        <div class="sous">Conserver le premier nombre et multiplier par l’inverse du second</div>
+      </div>
+      <div class="part-entete" id="part-entete"></div>
+
+      <div class="anim-section">
+        <div class="anim-section-label" id="regle-label">Observer</div>
+        <div class="mexpr" id="regle-expr" aria-live="off"></div>
+        <div class="etape-bulle"><div class="pedago" id="regle-pedago"></div></div>
+        <div class="work-zone" id="regle-zone"></div>
+        <div class="feedback" id="regle-fb" aria-live="polite" role="status"></div>
+        <div id="regle-nav" style="display:flex;justify-content:center;width:100%;"></div>
+      </div>
+
+      <div class="btn-compris-wrap" id="regle-to-exos" style="display:none;">
+        <button class="btn-compris" onclick="goExos()">Commencer les exercices →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXERCICES -->
+  <div class="ecran fond-chaud cache" id="ecran-cours">
+    <div class="cours-carte">
+      <div style="width:100%;display:flex;flex-direction:column;gap:10px;">
+        <div class="cours-prog-header">
+          <div class="cours-prog-badge" id="cours-badge">Exercice 1 / 7</div>
+          <div class="cours-prog-num" id="cours-prog-num">Avec aide</div>
+        </div>
+        <div class="cours-prog-track"><div class="cours-prog-fill" id="cours-fill"></div></div>
+      </div>
+
+      <div class="exo-work">
+        <div class="exo-sit" id="exo-sit"></div>
+        <div class="exo-consigne" id="exo-consigne"></div>
+        <div class="mexpr" id="exo-expr"></div>
+        <div class="etape-bulle" id="exo-bulle" style="display:none;"><div class="pedago" id="exo-bulle-txt"></div></div>
+        <div class="work-zone" id="exo-zone"></div>
+        <div class="feedback" id="exo-fb" aria-live="polite" role="status"></div>
+        <div id="exo-nav" style="display:flex;justify-content:center;width:100%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSITION QUIZ -->
+  <div class="ecran fond-vert cache" id="ecran-transition">
+    <div class="carte anime">
+      <div class="badge">Dernière étape</div>
+      <div class="titre">À toi de<br><span class="accent">jouer seul</span></div>
+      <div class="texte-intro">10 questions.<br>Conserve le premier nombre, multiplie par l’inverse du second puis simplifie le quotient.<br>Réussite à partir de 8 bonnes réponses sur 10.</div>
+      <button class="btn" onclick="goQuiz()">Commencer le quiz</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="ecran fond-vert cache" id="ecran-quiz">
+    <div class="quiz-carte">
+      <div class="prog-wrap">
+        <div class="prog-label" id="prog-label-q">Question 1 / 10</div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill-q"></div></div>
+      </div>
+      <div class="consigne-f" id="quiz-consigne">Réponds :</div>
+      <div class="mexpr mexpr-sm" id="quiz-expr"></div>
+      <div class="work-zone" id="quiz-zone"></div>
+      <div class="feedback" id="quiz-fb" aria-live="polite" role="status" style="font-weight:700;"></div>
+      <button class="quiz-btn-val" id="quiz-btn" onclick="quizSuivant()">Valider</button>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div class="ecran fond-vert cache" id="ecran-final">
+    <div class="carte anime" style="max-width:560px;">
+      <div class="badge">Quiz terminé</div>
+      <div class="titre">Ton <span class="accent">résultat</span></div>
+      <div id="final-score" style="font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(42px,12vw,66px);line-height:1;color:var(--navy);margin:6px 0 0;">—</div>
+      <div id="final-pct" style="font-family:'Inter Tight',sans-serif;font-weight:700;font-size:18px;color:var(--text2);">—</div>
+      <div id="final-statut" style="font-family:'Inter Tight',sans-serif;font-weight:800;font-size:18px;letter-spacing:-.1px;">—</div>
+      <div id="final-msg" class="texte-intro" style="margin-top:2px;"></div>
+      <div class="final-results" id="final-results" aria-label="Détail des réponses"></div>
+      <button class="btn" onclick="recommencerQuiz()">Recommencer le quiz</button>
+      <button type="button" onclick="revoirRegle()" style="margin-top:6px;background:transparent;border:1.5px solid var(--gold);color:var(--gold-deep);border-radius:14px;padding:11px 18px;font-family:'Inter Tight',sans-serif;font-weight:700;font-size:14px;cursor:pointer;min-height:44px;">Revoir la règle</button>
+      <button type="button" onclick="recommencerTout()" style="margin-top:2px;background:transparent;border:none;color:var(--text3);text-decoration:underline;font-family:'Inter Tight',sans-serif;font-weight:600;font-size:13px;cursor:pointer;min-height:44px;">Recommencer toute la fiche</button>
+    </div>
+  </div>
+
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   FRACTIONS · 4e (remédiation seconde) · Fiche 13.
+   Micro-notion UNIQUE : DIVISER par une fraction non nulle. Procédure : (1) garder
+   la PREMIÈRE fraction inchangée ; (2) remplacer ÷ par × ; (3) INVERSER seulement
+   le diviseur (la seconde fraction) ; (4) multiplier ; (5) simplifier si besoin.
+   a/b ÷ c/d = a/b × d/c = a×d / b×c. Entier = entier sur 1. Diviser par une
+   fraction < 1 peut AUGMENTER le résultat. JAMAIS diviser par zéro (aucun 1/0,
+   ni Infinity, ni NaN). Signe conservé sur tout l'enchaînement. Vérité : entiers ;
+   égalité par produit en croix (a·d·q = b·c·p) ; pgcd robuste ; jamais eval ;
+   jamais de retournement CSS (rotate/scaleY) — l'inverse est un composant reconstruit.
+   Exclus : fractions imbriquées, >2 nombres, priorités, équations, approximations.
+   ════════════════════════════════════════════════════════════ */
+
+/* ── métadonnées pédagogiques ── */
+var FICHE_ID = 'fractions_4e_diviser_par_fraction';
+var THEME    = 'Diviser par une fraction';
+var NIVEAU   = '4e';
+
+var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* ── paramètres d'URL (en-tête + DYS préréglé) ── */
+var params  = new URLSearchParams(window.location.search);
+var nom     = params.get('nom')    || 'Élève';
+var classe  = params.get('classe') || '—';
+var lycee   = params.get('lycee')  || '—';
+var email   = params.get('email')      || '';
+var prof    = params.get('professeur') || params.get('prof') || '';
+var profMail= params.get('emailProf')  || params.get('email_prof') || '';
+var dysURL  = params.get('dys') === '1';
+document.getElementById('header-lycee').textContent  = lycee;
+document.getElementById('header-classe').textContent = classe;
+document.getElementById('header-nom').textContent    = nom;
+
+/* ════ RENDU MATHÉMATIQUE ════ */
+function vItal(txt){
+  return String(txt).replace(/(<[^>]*>)|([a-zà-ÿ]+)/gi, function(m, tag, letters){
+    if (tag) return tag;
+    return letters.replace(/[a-zà-ÿ]/gi, function(c){ return "<span class='math-var'>"+c+"</span>"; });
+  });
+}
+function rendreExpr(s){
+  s = String(s);
+  s = s.replace(/\^([0-9a-zà-ÿ])/gi, "<sup>$1</sup>");
+  s = s.replace(/>(?![^<]*>)/g,  "<span class='op-sp' style='color:var(--gold-deep);font-weight:700;'>\u003E</span>");
+  s = s.replace(/=(?![^<]*>)/g,  "<span class='op-sp' style='color:var(--gold-deep);font-weight:700;'>=</span>");
+  s = s.replace(/×(?![^<]*>)/g,  "<span class='op-sp' style='color:var(--gold-deep);font-weight:700;'>×</span>");
+  s = s.replace(/\+(?![^<]*>)/g, "<span class='op-sp' style='color:var(--gold-deep);font-weight:700;'>+</span>");
+  s = s.replace(/−(?![^<]*>)/g,  "<span class='op-sp op-min' style='color:var(--gold-deep);font-weight:700;'>−</span>");
+  s = s.replace(/÷(?![^<]*>)/g,  "<span class='op-sp' style='color:var(--gold-deep);font-weight:700;'>÷</span>");
+  s = vItal(s);
+  return s;
+}
+function R(s){ return rendreExpr(s); }
+function mathText(s){ return String(s).replace(/`([^`]+)`/g, function(_, f){ return "<span style='font-family:Sora,sans-serif;font-weight:700;color:var(--navy);'>"+rendreExpr(f)+"</span>"; }); }
+
+/* ── composant FRACTION (numérateur / barre / dénominateur) ── */
+function frac(num, den, opts){
+  opts = opts || {};
+  var size = opts.size || 'frac-md';
+  var aria = opts.aria || ('fraction '+num+' sur '+den);
+  return "<span class='frac "+size+"' role='img' aria-label='"+aria+"'>"
+       + "<span class='frac-num' aria-hidden='true'>"+R(String(num))+"</span>"
+       + "<span class='frac-bar' aria-hidden='true'></span>"
+       + "<span class='frac-den' aria-hidden='true'>"+R(String(den))+"</span>"
+       + "</span>";
+}
+
+/* ════ AUDIO (Web Speech API) ════ */
+var audioMode = false;
+var voixFr = null;
+var speechOK = !!window.speechSynthesis;
+function chargerVoix(){
+  if (!speechOK) return;
+  var voix = window.speechSynthesis.getVoices() || [];
+  voixFr = voix.find(function(v){ return v.lang.indexOf('fr')===0 && /natural|neural|premium|google|enhanced/i.test(v.name); })
+        || voix.find(function(v){ return v.lang === 'fr-FR'; })
+        || voix.find(function(v){ return v.lang.indexOf('fr')===0; })
+        || null;
+}
+if (speechOK){ chargerVoix(); window.speechSynthesis.onvoiceschanged = chargerVoix; }
+function nettoyerTTS(html){ var t=document.createElement('div'); t.innerHTML=html; return (t.textContent||t.innerText||'').trim(); }
+function say(txt){
+  if (!speechOK || !audioMode) return;
+  window.speechSynthesis.cancel();
+  var s = nettoyerTTS(txt);
+  if (!s) return;
+  s = s.replace(/×/g,' fois ').replace(/÷/g,' divisé par ')
+       .replace(/−/g,' moins ').replace(/\+/g,' plus ').replace(/=/g,' égale ').replace(/>/g,' supérieur à ');
+  var u = new SpeechSynthesisUtterance(s);
+  u.lang='fr-FR'; u.rate=0.92; u.pitch=1.0; u.volume=1.0;
+  if (voixFr) u.voice = voixFr;
+  var hb=document.getElementById('header-audio-toggle'), cb=document.getElementById('audio-toggle-card');
+  if (hb) hb.classList.add('speaking'); if (cb) cb.classList.add('speaking');
+  u.onend = u.onerror = function(){ if(hb) hb.classList.remove('speaking'); if(cb) cb.classList.remove('speaking'); };
+  window.speechSynthesis.speak(u);
+}
+function stopSay(){ if (speechOK) window.speechSynthesis.cancel(); var hb=document.getElementById('header-audio-toggle'), cb=document.getElementById('audio-toggle-card'); if(hb)hb.classList.remove('speaking'); if(cb)cb.classList.remove('speaking'); }
+function toggleAudioMode(){
+  if (!speechOK){ return; }
+  audioMode = !audioMode;
+  var hb=document.getElementById('header-audio-toggle'), cb=document.getElementById('audio-toggle-card');
+  if (audioMode){
+    if (hb){ hb.classList.add('active'); hb.textContent='🔊'; hb.title='Désactiver la lecture audio'; hb.setAttribute('aria-label','Désactiver la lecture audio'); }
+    if (cb){ cb.classList.add('active'); cb.querySelector('.ico').textContent='🔊'; cb.querySelector('.lbl').textContent='Audio activé — clique pour désactiver'; }
+  } else {
+    if (hb){ hb.classList.remove('active','speaking'); hb.textContent='🔇'; hb.title='Activer la lecture audio'; hb.setAttribute('aria-label','Activer la lecture audio'); }
+    if (cb){ cb.classList.remove('active','speaking'); cb.querySelector('.ico').textContent='🔇'; cb.querySelector('.lbl').textContent='Activer la lecture audio'; }
+    stopSay();
+  }
+}
+(function(){
+  if (!speechOK){
+    var hb=document.getElementById('header-audio-toggle');
+    var cb=document.getElementById('audio-toggle-card');
+    if (hb){ hb.disabled=true; hb.title='Lecture audio indisponible'; hb.setAttribute('aria-label','Lecture audio indisponible'); }
+    if (cb){ cb.disabled=true; cb.querySelector('.lbl').textContent='Lecture audio indisponible'; }
+  }
+})();
+
+/* ════ MODE DYS ════ */
+function applyDys(on){
+  var b = document.getElementById('dys-toggle');
+  if (on){
+    document.body.classList.add('dys');
+    b.setAttribute('aria-pressed','true');
+    b.setAttribute('aria-label','Désactiver le mode DYS');
+    b.querySelector('.lbl').textContent = 'DYS activé';
+  } else {
+    document.body.classList.remove('dys');
+    b.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-label','Activer le mode DYS');
+    b.querySelector('.lbl').textContent = 'Mode DYS';
+  }
+}
+function toggleDys(){ applyDys(!document.body.classList.contains('dys')); }
+if (dysURL) applyDys(true);
+
+/* ════ TRANSITIONS D'ÉCRAN ════ */
+function allerVers(a, b){
+  var d=document.getElementById(a), ar=document.getElementById(b);
+  stopSay();
+  if (RM){ d.classList.add('cache'); ar.classList.remove('cache'); window.scrollTo(0,0); return; }
+  d.style.transition='opacity .4s ease'; d.style.opacity='0';
+  setTimeout(function(){
+    d.classList.add('cache'); d.style.opacity='1';
+    ar.classList.remove('cache'); ar.style.opacity='0'; ar.style.transition='opacity .4s ease';
+    window.scrollTo(0,0);
+    setTimeout(function(){ ar.style.opacity='1'; }, 20);
+  }, 400);
+}
+
+/* ════ VALIDATION DES ENTIERS NATURELS (jamais eval) ════ */
+function natVal(v){
+  var s = String(v==null?'':v).trim().replace(/\s/g,'');
+  if (!/^\d+$/.test(s)) return null;
+  return parseInt(s, 10);
+}
+
+/* ════ FEEDBACK GÉNÉRIQUE ════ */
+function setFb(id, txt, kind){
+  var e = document.getElementById(id);
+  if (!e) return;
+  if (!txt){ e.className='feedback'; e.innerHTML=''; return; }
+  if (kind==='neutral'){ e.className='feedback show fb-neutral'; e.innerHTML = mathText(txt); say(String(txt).replace(/`/g,'')); return; }
+  e.className = 'feedback show ' + (kind||'ok');
+  e.innerHTML = (kind==='ok' ? '✓ ' : (kind==='struct' ? '◆ ' : '✗ ')) + mathText(txt);
+  say(String(txt).replace(/`/g,''));
+}
+function clearFb(id){ var e=document.getElementById(id); if(e){ e.className='feedback'; e.innerHTML=''; } }
+
+/* ════ NAV : bouton d'avancement contrôlé ════ */
+function showNav(navId, label, onClick){
+  var nav = document.getElementById(navId);
+  nav.innerHTML = '';
+  var b = document.createElement('button');
+  b.type='button'; b.className='btn-next'; b.textContent=label;
+  b.onclick = onClick;
+  nav.appendChild(b);
+  try { b.focus(); } catch(e){}
+}
+function clearNav(navId){ document.getElementById(navId).innerHTML=''; }
+
+/* ════ COMPOSANTS RÉUTILISABLES ════ */
+/* sélection unique modifiable : ne verrouille jamais les mauvais choix.
+   la bonne réponse est portée par o.ok (jamais supposée à l'indice 0). */
+function buildPick(zone, opts, fbId, hint1, hint2, onOK){
+  zone.innerHTML = '';
+  var col = document.createElement('div'); col.className='opt-col'; zone.appendChild(col);
+  var err = 0, locked = false;
+  opts.forEach(function(o){
+    var b = document.createElement('button'); b.type='button'; b.className='sc-opt';
+    b.setAttribute('aria-pressed','false');
+    var inner = "<span class='opt-lbl'>"+(o.html || R(o.lbl))+"</span>";
+    b.innerHTML = (o.key ? "<span class='opt-key'>"+o.key+"</span>" : "") + inner;
+    if (o.aria) b.setAttribute('aria-label', o.aria);
+    b._ok = !!o.ok;
+    b.onclick = function(){
+      if (locked) return;
+      if (b._ok){
+        locked = true;
+        Array.prototype.forEach.call(col.querySelectorAll('.sc-opt'), function(x){ x.disabled=true; x.setAttribute('aria-pressed','false'); });
+        b.classList.add('cl-ok'); b.setAttribute('aria-pressed','true');
+        onOK();
+      } else {
+        err++;
+        b.classList.add('cl-wrong'); b.setAttribute('aria-pressed','true');
+        setTimeout(function(){ b.classList.remove('cl-wrong'); b.setAttribute('aria-pressed','false'); }, 460);
+        setFb(fbId, err>=2 ? hint2 : hint1, err>=2 ? 'struct' : 'err');
+        try { b.focus(); } catch(e){}
+      }
+    };
+    col.appendChild(b);
+  });
+  try { col.querySelector('.sc-opt').focus(); } catch(e){}
+}
+
+/* fraction cliquable (numérateur et dénominateur en boutons) */
+function fracClickable(nb, db, size){
+  var f = document.createElement('span'); f.className='frac '+(size||'frac-lg');
+  var nWrap=document.createElement('span'); nWrap.className='frac-num'; nWrap.appendChild(nb);
+  var bar=document.createElement('span'); bar.className='frac-bar';
+  var dWrap=document.createElement('span'); dWrap.className='frac-den'; dWrap.appendChild(db);
+  f.appendChild(nWrap); f.appendChild(bar); f.appendChild(dWrap);
+  return f;
+}
+
+/* repérage séquentiel : numérateur (haut) puis dénominateur (bas), sur la fraction.
+   sélections modifiables ; étiquettes haut/bas affichées après deux erreurs. */
+function pickNumThenDen(zone, num, den, fbId, hint1, hint2, onOK){
+  zone.innerHTML = '';
+  var phase='num', err=0, locked=false, capsShown=false;
+  var mc = document.createElement('div'); mc.className='mini-consigne';
+  mc.textContent = 'Sélectionne le numérateur (le nombre du haut).';
+  var nb = document.createElement('button'); nb.type='button'; nb.className='numtile';
+  nb.innerHTML = R(String(num)); nb.setAttribute('aria-pressed','false'); nb.setAttribute('aria-label','nombre du haut, '+num); nb._pos='top';
+  var db = document.createElement('button'); db.type='button'; db.className='numtile';
+  db.innerHTML = R(String(den)); db.setAttribute('aria-pressed','false'); db.setAttribute('aria-label','nombre du bas, '+den); db._pos='bottom';
+  var caps = document.createElement('div'); caps.className='frac-caps'; caps.style.display='none';
+  caps.innerHTML = "<span>↑ au-dessus = numérateur</span><span>↓ en dessous = dénominateur</span>";
+  function wrong(btn){
+    err++; btn.classList.add('cl-wrong'); btn.setAttribute('aria-pressed','true');
+    setTimeout(function(){ btn.classList.remove('cl-wrong'); btn.setAttribute('aria-pressed','false'); }, 460);
+    setFb(fbId, err>=2 ? hint2 : hint1, err>=2 ? 'struct' : 'err');
+    if (err>=2 && !capsShown){ capsShown=true; caps.style.display='flex'; }
+    try { btn.focus(); } catch(e){}
+  }
+  function clickTile(btn){
+    if (locked) return;
+    if (phase==='num'){
+      if (btn._pos==='top'){ btn.classList.add('cl-ok'); btn.disabled=true; phase='den'; clearFb(fbId); mc.textContent='Sélectionne le dénominateur (le nombre du bas).'; say('Sélectionne le dénominateur.'); try{ db.focus(); }catch(e){} }
+      else wrong(btn);
+    } else {
+      if (btn._pos==='bottom'){ btn.classList.add('cl-ok'); btn.disabled=true; locked=true; onOK(); }
+      else wrong(btn);
+    }
+  }
+  nb.onclick = function(){ clickTile(nb); };
+  db.onclick = function(){ clickTile(db); };
+  var holder = document.createElement('div'); holder.className='frac-holder'; holder.appendChild(fracClickable(nb, db));
+  zone.appendChild(mc); zone.appendChild(holder); zone.appendChild(caps);
+  try { nb.focus(); } catch(e){}
+}
+
+/* repérage avec deux emplacements + bouton Valider (exemple guidé).
+   l'élève désigne le numérateur puis le dénominateur ; sélections modifiables. */
+function fracReperage(zone, num, den, fbId, hint1, hint2, onOK){
+  zone.innerHTML = '';
+  var locked=false, err=0, capsShown=false, order=[];
+  var nb = document.createElement('button'); nb.type='button'; nb.className='numtile';
+  nb.innerHTML = R(String(num)); nb.setAttribute('aria-pressed','false'); nb.setAttribute('aria-label','nombre du haut, '+num); nb._pos='top'; nb._val=String(num);
+  var db = document.createElement('button'); db.type='button'; db.className='numtile';
+  db.innerHTML = R(String(den)); db.setAttribute('aria-pressed','false'); db.setAttribute('aria-label','nombre du bas, '+den); db._pos='bottom'; db._val=String(den);
+  var holder = document.createElement('div'); holder.className='frac-holder'; holder.appendChild(fracClickable(nb, db));
+  var caps = document.createElement('div'); caps.className='frac-caps'; caps.style.display='none';
+  caps.innerHTML = "<span>↑ haut = numérateur</span><span>↓ bas = dénominateur</span>";
+  var slots = document.createElement('div'); slots.className='role-slots';
+  slots.innerHTML = "<div class='role-slot'><span class='rs-lab'>Numérateur</span><span class='rs-val empty' id='rs-num'>—</span></div>"
+                  + "<div class='role-slot'><span class='rs-lab'>Dénominateur</span><span class='rs-val empty' id='rs-den'>—</span></div>";
+  var line = document.createElement('div'); line.className='saisie-line';
+  var val = document.createElement('button'); val.type='button'; val.className='val-btn'; val.textContent='Valider mes repérages'; line.appendChild(val);
+  function refresh(){
+    var rn=slots.querySelector('#rs-num'), rd=slots.querySelector('#rs-den');
+    rn.textContent = order[0] ? order[0]._val : '—'; rn.classList.toggle('empty', !order[0]);
+    rd.textContent = order[1] ? order[1]._val : '—'; rd.classList.toggle('empty', !order[1]);
+    nb.setAttribute('aria-pressed', order.indexOf(nb)>=0?'true':'false');
+    db.setAttribute('aria-pressed', order.indexOf(db)>=0?'true':'false');
+  }
+  function toggle(btn){
+    if (locked) return;
+    var i = order.indexOf(btn);
+    if (i>=0){ order.splice(i,1); }
+    else { if (order.length>=2) order.shift(); order.push(btn); }
+    clearFb(fbId); refresh();
+  }
+  nb.onclick = function(){ toggle(nb); };
+  db.onclick = function(){ toggle(db); };
+  val.onclick = function(){
+    if (locked) return;
+    if (order.length < 2){ setFb(fbId, "Désigne d’abord le numérateur, puis le dénominateur.", 'err'); return; }
+    if (order[0]._pos==='top' && order[1]._pos==='bottom'){
+      locked = true; nb.disabled=true; db.disabled=true; val.disabled=true;
+      nb.classList.add('cl-ok'); db.classList.add('cl-ok');
+      onOK();
+    } else {
+      err++;
+      setFb(fbId, err>=2 ? hint2 : hint1, err>=2 ? 'struct' : 'err');
+      if (err>=2 && !capsShown){ capsShown=true; caps.style.display='flex'; }
+    }
+  };
+  zone.appendChild(holder); zone.appendChild(caps); zone.appendChild(slots); zone.appendChild(line);
+  refresh();
+  try { nb.focus(); } catch(e){}
+}
+
+/* fraction à deux champs vides (numérateur / dénominateur) validés ensemble.
+   structure imposée : numérateur et dénominateur exacts, entiers naturels.
+   inversion détectée et signalée ; jamais de remplissage ni d'inversion auto. */
+function buildFracFields(zone, prefixHTML, expNum, expDen, fbId, hints, onOK){
+  zone.innerHTML = '';
+  var wrap = document.createElement('div'); wrap.className='fracfields-line';
+  if (prefixHTML){ var pre=document.createElement('span'); pre.className='fracfields-prefix'; pre.innerHTML=prefixHTML; wrap.appendChild(pre); }
+  var ff = document.createElement('span'); ff.className='frac-fields';
+  var inNum = document.createElement('input'); inNum.type='text'; inNum.className='frac-inp';
+  inNum.setAttribute('inputmode','numeric'); inNum.setAttribute('autocomplete','off'); inNum.setAttribute('aria-label','numérateur de la fraction');
+  var bar = document.createElement('span'); bar.className='frac-bar';
+  var inDen = document.createElement('input'); inDen.type='text'; inDen.className='frac-inp';
+  inDen.setAttribute('inputmode','numeric'); inDen.setAttribute('autocomplete','off'); inDen.setAttribute('aria-label','dénominateur de la fraction');
+  ff.appendChild(inNum); ff.appendChild(bar); ff.appendChild(inDen);
+  wrap.appendChild(ff); zone.appendChild(wrap);
+  var line = document.createElement('div'); line.className='saisie-line';
+  var val = document.createElement('button'); val.type='button'; val.className='val-btn'; val.textContent='Valider'; line.appendChild(val);
+  zone.appendChild(line);
+  var err = 0, locked = false;
+  function check(){
+    if (locked) return;
+    var nRaw=(inNum.value||'').trim(), dRaw=(inDen.value||'').trim();
+    if (nRaw==='' || dRaw===''){ setFb(fbId, "Complète le numérateur et le dénominateur, puis valide.", 'err'); (nRaw===''?inNum:inDen).focus(); return; }
+    var nv=natVal(nRaw), dv=natVal(dRaw);
+    if (nv===null || dv===null){
+      err++; var bad=(nv===null)?inNum:inDen;
+      bad.classList.add('cl-wrong'); setTimeout((function(x){return function(){ x.classList.remove('cl-wrong'); };})(bad),460);
+      setFb(fbId, "Écris un nombre entier dans chaque case, sans signe ni virgule.", 'err');
+      try { bad.focus(); bad.select(); } catch(e){}
+      return;
+    }
+    var okNum=(nv===expNum), okDen=(dv===expDen);
+    inNum.classList.toggle('cl-ok', okNum); inDen.classList.toggle('cl-ok', okDen);
+    if (okNum && okDen){ locked=true; inNum.disabled=true; inDen.disabled=true; val.disabled=true; onOK(); return; }
+    err++;
+    var firstBad = !okNum ? inNum : inDen;
+    firstBad.classList.add('cl-wrong'); setTimeout((function(x){return function(){ x.classList.remove('cl-wrong'); };})(firstBad),460);
+    var msg;
+    if (nv===expDen && dv===expNum){ msg = hints.inversion; }
+    else if (!okNum){ msg = (err>=2 ? (hints.num2||hints.num) : hints.num); }
+    else { msg = (err>=2 ? (hints.den2||hints.den) : hints.den); }
+    setFb(fbId, msg, err>=2 ? 'struct' : 'err');
+    try { firstBad.focus(); firstBad.select(); } catch(e){}
+  }
+  val.onclick = check;
+  inNum.onkeydown = inDen.onkeydown = function(e){ if (e.key==='Enter'){ e.preventDefault(); check(); } };
+  try { inNum.focus(); } catch(e){}
+}
+
+/* champ de saisie d'un entier (Valider + Entrée, verrou anti double-soumission) */
+function buildSaisieNat(zone, fbId, cfg, expected, hints, onOK){
+  zone.innerHTML = '';
+  var line = document.createElement('div'); line.className='saisie-line'; zone.appendChild(line);
+  var inp = document.createElement('input');
+  inp.type='text'; inp.className='lit-input';
+  inp.style.width = cfg.width || '110px';
+  inp.setAttribute('autocomplete','off'); inp.setAttribute('inputmode','numeric');
+  inp.setAttribute('aria-label', cfg.aria || 'réponse');
+  var val = document.createElement('button'); val.type='button'; val.className='val-btn'; val.textContent='Valider';
+  line.appendChild(inp); line.appendChild(val);
+  var err = 0, locked = false;
+  function check(){
+    if (locked) return;
+    var v = (inp.value||'').trim();
+    if (v === ''){ setFb(fbId, "Écris ta réponse, puis valide.", 'err'); inp.focus(); return; }
+    var nv = natVal(v);
+    if (nv !== null && nv === expected){
+      locked = true; inp.disabled=true; val.disabled=true; inp.classList.add('cl-ok'); onOK();
+    } else {
+      err++; inp.classList.add('cl-wrong'); setTimeout(function(){ inp.classList.remove('cl-wrong'); }, 420);
+      setFb(fbId, err>=2 ? (hints[1]||hints[0]) : hints[0], err>=2 ? 'struct' : 'err');
+      try { inp.focus(); inp.select(); } catch(e){}
+    }
+  }
+  val.onclick = check;
+  inp.onkeydown = function(e){ if (e.key==='Enter'){ e.preventDefault(); check(); } };
+  try { inp.focus(); } catch(e){}
+}
+
+/* ════════════════════════════════════════════════════════════
+   PHASE 1 — RÈGLE INTERACTIVE (3 parties)
+   ════════════════════════════════════════════════════════════ */
+var PART_TITLES = ['Observer le sens d’une division par une fraction', 'Transformer puis calculer avec un guidage', 'On retient'];
+function renderEntete(p){
+  var bars='';
+  for (var k=0;k<3;k++){ var bg=k<p?'rgba(194,138,66,.5)':(k===p?'var(--gold-deep)':'rgba(120,110,95,.16)'); var h=(k===p?'5px':'4px'); bars+="<div style='height:"+h+";background:"+bg+";'></div>"; }
+  document.getElementById('part-entete').innerHTML="<div class='row'><div class='bars'>"+bars+"</div><span class='lab'>Partie "+(p+1)+" sur 3</span></div><div class='ptitle'>"+PART_TITLES[p]+"</div>";
+}
+function goRegle(){ allerVers('ecran-accueil','ecran-regle'); demarrerRegle(); }
+function demarrerRegle(){
+  document.getElementById('regle-to-exos').style.display='none';
+  document.getElementById('regle-pedago').parentElement.style.display='';
+  document.getElementById('regle-expr').style.minHeight=''; document.getElementById('regle-expr').style.opacity='1';
+  renderEntete(0); obs(0);
+}
+
+/* ════ OUTILS & COMPOSANTS ════ */
+function pgcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=b; b=a%b; a=t; } return a||1; }
+function parseSignedInt(s){ if(s==null) return null; s=String(s).trim().replace(/\u2212/g,'-').replace(/\s/g,''); if(!/^-?\d+$/.test(s)) return null; return parseInt(s,10); }
+function fracHTML(n,d,size){ return frac(n,d,{size:size||'frac-md',aria:'fraction '+n+' sur '+d}); }
+function sfrac(signedNum, den, size){ var neg=signedNum<0; var sz=(size||'frac-md'); var sfsz=sz==='frac-lg'?'sf-lg':(sz==='frac-sm'?'sf-sm':'sf-md');
+  var inner=fracHTML(Math.abs(signedNum),den,sz);
+  if(!neg) return inner;
+  return "<span class='sfrac "+sfsz+"' role='text' aria-label='moins "+Math.abs(signedNum)+" sur "+den+"'><span class='sfrac-neg'>−</span>"+inner+"</span>"; }
+function numBig(v,size){ return "<span class='num-big "+(size||'nb-md')+"'>"+String(v).replace('-','−')+"</span>"; }
+function sg(s){ var aria=(s==='×')?" role='img' aria-label='multiplié par'":(s==='÷'?" role='img' aria-label='divisé par'":''); return "<span class='op-sign'"+aria+">"+s+"</span>"; }
+function eqLine(a,b,c,d,size){ return "<div class='eqrow'>"+fracHTML(a,b,size)+sg('=')+fracHTML(c,d,size)+"</div>"; }
+function prodLine(a,b,c,d,size){ return "<div class='eqrow'>"+fracHTML(a,b,size)+sg('×')+fracHTML(c,d,size)+"</div>"; }
+function divLine(a,b,c,d,size){ return "<div class='eqrow'>"+fracHTML(a,b,size)+sg('÷')+fracHTML(c,d,size)+"</div>"; }
+function calcStack(lines){ return "<div class='calc-stack'>"+lines.map(function(l){return "<div class='calc-disp'>"+l+"</div>";}).join('')+"</div>"; }
+function prodBlocks(numCalc, denCalc){ return "<div class='prod-blocks'><div class='prod-card'><span class='pc-lab'>Numérateur</span><span class='pc-calc'>"+numCalc+"</span></div><div class='prod-card'><span class='pc-lab'>Dénominateur</span><span class='pc-calc'>"+denCalc+"</span></div></div>"; }
+function divBlocks(pairs){ return "<div class='div-blocks'>"+pairs.map(function(p){ return "<div class='div-card'><span class='dc-lab'>"+p.lab+"</span><span class='dc-eq'>"+p.eq+"</span></div>"; }).join('')+"</div>"; }
+function pairInv(srcHTML, invHTML, label){ return "<div class='inv-pair'>"+srcHTML+"<span class='inv-arrow'><span class='ia-sym' role='img' aria-label='"+(label||'inverse de')+"'>↔</span>"+(label?"<span class='ia-lab'>"+label+"</span>":'')+"</span>"+invHTML+"</div>"; }
+function mesBand(cells, label){ var c=cells.map(function(cl){return "<div class='mes-cell "+cl+"'></div>";}).join(''); return "<div class='mes-band' style='grid-template-columns:repeat("+cells.length+",1fr)' role='img' aria-label='"+(label||'')+"'>"+c+"</div>"+(label?"<div class='mes-lab'>"+label+"</div>":''); }
+
+/* saisie d'un calcul : préfixe + champ vide */
+function calcField(zone, prefixHTML, expected, fbId, hints, onOK, opts){
+  opts=opts||{}; zone.innerHTML='';
+  var row=document.createElement('div'); row.className='calc-row';
+  var pre=document.createElement('span'); pre.className='calc-pre'; pre.innerHTML=prefixHTML; row.appendChild(pre);
+  var inp=document.createElement('input'); inp.type='text'; inp.className='lit-input calc-inp';
+  inp.setAttribute('inputmode','numeric'); inp.setAttribute('autocomplete','off'); inp.setAttribute('aria-label','résultat'); row.appendChild(inp);
+  if(opts.suffixHTML){ var sf=document.createElement('span'); sf.className='calc-pre'; sf.innerHTML=opts.suffixHTML; row.appendChild(sf); }
+  zone.appendChild(row);
+  var line=document.createElement('div'); line.className='saisie-line';
+  var val=document.createElement('button'); val.type='button'; val.className='val-btn'; val.textContent='Valider'; line.appendChild(val); zone.appendChild(line);
+  var err=0, locked=false;
+  function check(){ if(locked) return; var v=(inp.value||'').trim();
+    if(v===''){ setFb(fbId,"Écris ta réponse, puis valide.",'err'); inp.focus(); return; }
+    var nv=parseSignedInt(v);
+    if(nv!==null && nv===expected){ locked=true; inp.disabled=true; val.disabled=true; inp.classList.add('cl-ok'); onOK(); }
+    else { err++; inp.classList.add('cl-wrong'); setTimeout(function(){ inp.classList.remove('cl-wrong'); },420);
+      setFb(fbId, err>=2?(hints[1]||hints[0]):hints[0], err>=2?'struct':'err'); if(err===2 && opts.onSecondError){ try{opts.onSecondError();}catch(e){} }
+      try{ inp.focus(); inp.select(); }catch(e){} }
+  }
+  val.onclick=check; inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); check(); } };
+  try{ inp.focus(); }catch(e){}
+}
+/* saisie d'une fraction SIMPLIFIÉE : équivalence exacte + irréductibilité (positifs) */
+function buildSimplFields(zone, prefixHTML, expN, expD, fbId, hints, onOK, opts){
+  opts=opts||{}; zone.innerHTML='';
+  var wrap=document.createElement('div'); wrap.className='fracfields-line';
+  if(prefixHTML){ var pre=document.createElement('span'); pre.innerHTML=prefixHTML; pre.style.marginRight='4px'; wrap.appendChild(pre); }
+  var ff=document.createElement('span'); ff.className='frac-fields';
+  var inN=document.createElement('input'); inN.type='text'; inN.className='frac-inp'; inN.setAttribute('inputmode','numeric'); inN.setAttribute('autocomplete','off'); inN.setAttribute('aria-label','numérateur simplifié');
+  var bar=document.createElement('span'); bar.className='frac-bar';
+  var inD=document.createElement('input'); inD.type='text'; inD.className='frac-inp'; inD.setAttribute('inputmode','numeric'); inD.setAttribute('autocomplete','off'); inD.setAttribute('aria-label','dénominateur simplifié');
+  ff.appendChild(inN); ff.appendChild(bar); ff.appendChild(inD); wrap.appendChild(ff); zone.appendChild(wrap);
+  var line=document.createElement('div'); line.className='saisie-line'; var val=document.createElement('button'); val.type='button'; val.className='val-btn'; val.textContent='Valider'; line.appendChild(val); zone.appendChild(line);
+  var err=0,locked=false;
+  function check(){ if(locked) return;
+    if((inN.value||'').trim()===''||(inD.value||'').trim()===''){ setFb(fbId,"Complète le numérateur et le dénominateur.",'err'); return; }
+    var nv=natVal((inN.value||'').trim()), dv=natVal((inD.value||'').trim());
+    if(nv===null||dv===null||dv===0){ err++; setFb(fbId, hints.val||"Vérifie ta fraction.", 'err'); return; }
+    var equal=(nv*expD===expN*dv), irr=(pgcd(nv,dv)===1);
+    if(equal&&irr){ locked=true; inN.disabled=inD.disabled=val.disabled=true; inN.classList.add('cl-ok'); inD.classList.add('cl-ok'); onOK(); }
+    else { err++; var msg = !equal ? (err>=2?(hints.val2||hints.val):hints.val) : (err>=2?(hints.irr2||hints.irr):hints.irr);
+      setFb(fbId, msg, err>=2?'struct':'err'); [inN,inD].forEach(function(x){ x.classList.add('cl-wrong'); (function(y){setTimeout(function(){y.classList.remove('cl-wrong');},420);})(x); });
+      if(err===2 && opts.onSecondError){ try{opts.onSecondError();}catch(e){} } }
+  }
+  val.onclick=check; inN.onkeydown=inD.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); check(); } };
+  try{ inN.focus(); }catch(e){}
+}
+/* saisie d'une fraction signée validée par ÉQUIVALENCE à expSignedNum/expDen
+   (inverse du diviseur OU quotient) ; opts.requireIrreducible pour exiger PGCD = 1 */
+function buildInvFields(zone, prefixHTML, expSignedNum, expDen, fbId, hints, onOK, opts){
+  opts=opts||{}; zone.innerHTML='';
+  var wrap=document.createElement('div'); wrap.className='fracfields-line';
+  if(prefixHTML){ var pre=document.createElement('span'); pre.innerHTML=prefixHTML; pre.style.marginRight='4px'; wrap.appendChild(pre); }
+  var ff=document.createElement('span'); ff.className='frac-fields';
+  var inN=document.createElement('input'); inN.type='text'; inN.className='frac-inp signed'; inN.setAttribute('inputmode','text'); inN.setAttribute('autocomplete','off'); inN.setAttribute('aria-label','numérateur, signe éventuel');
+  var bar=document.createElement('span'); bar.className='frac-bar';
+  var inD=document.createElement('input'); inD.type='text'; inD.className='frac-inp'; inD.setAttribute('inputmode','numeric'); inD.setAttribute('autocomplete','off'); inD.setAttribute('aria-label','dénominateur');
+  ff.appendChild(inN); ff.appendChild(bar); ff.appendChild(inD); wrap.appendChild(ff); zone.appendChild(wrap);
+  var line=document.createElement('div'); line.className='saisie-line'; var val=document.createElement('button'); val.type='button'; val.className='val-btn'; val.textContent='Valider'; line.appendChild(val); zone.appendChild(line);
+  var err=0,locked=false;
+  function fail(){ [inN,inD].forEach(function(x){ x.classList.add('cl-wrong'); (function(y){setTimeout(function(){y.classList.remove('cl-wrong');},420);})(x); }); }
+  function check(){ if(locked) return;
+    if((inN.value||'').trim()===''||(inD.value||'').trim()===''){ setFb(fbId,"Complète le numérateur et le dénominateur.",'err'); return; }
+    var nv=parseSignedInt(inN.value), dv=parseSignedInt(inD.value);
+    if(nv===null||dv===null){ err++; setFb(fbId, hints.val||"Écris des nombres entiers.", 'err'); fail(); return; }
+    if(dv===0){ err++; setFb(fbId, "Une fraction de dénominateur zéro n’existe pas.", 'err'); fail(); return; }
+    var sNum=nv, den=dv; if(den<0){ sNum=-sNum; den=-den; }
+    var equal=(sNum*expDen===expSignedNum*den);
+    var magEqual=(Math.abs(sNum)*expDen===Math.abs(expSignedNum)*den);
+    var irrOK=(!opts.requireIrreducible)||(pgcd(Math.abs(sNum),den)===1);
+    if(equal&&irrOK){ locked=true; inN.disabled=inD.disabled=val.disabled=true; inN.classList.add('cl-ok'); inD.classList.add('cl-ok'); onOK(); }
+    else { err++; var msg;
+      if(equal&&!irrOK) msg=(err>=2?(hints.irr2||hints.irr):hints.irr);
+      else if(magEqual&&!equal) msg=(err>=2?(hints.sign2||hints.sign):hints.sign);
+      else msg=(err>=2?(hints.val2||hints.val):hints.val);
+      setFb(fbId, msg, err>=2?'struct':'err'); fail(); if(err===2 && opts.onSecondError){ try{opts.onSecondError();}catch(e){} } }
+  }
+  val.onclick=check; inN.onkeydown=inD.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); check(); } };
+  try{ inN.focus(); }catch(e){}
+}
+/* saisie d'une valeur (entier OU fraction a/b) ; équivalence à la valeur */
+function buildValField(zone, prefixHTML, expSignedNum, expDen, fbId, hints, onOK){
+  zone.innerHTML='';
+  var row=document.createElement('div'); row.className='calc-row';
+  if(prefixHTML){ var pre=document.createElement('span'); pre.className='calc-pre'; pre.innerHTML=prefixHTML; row.appendChild(pre); }
+  var inp=document.createElement('input'); inp.type='text'; inp.className='lit-input'; inp.style.width='120px'; inp.style.textAlign='center'; inp.setAttribute('inputmode','text'); inp.setAttribute('autocomplete','off'); inp.setAttribute('aria-label','réponse, nombre ou fraction'); row.appendChild(inp);
+  zone.appendChild(row);
+  var line=document.createElement('div'); line.className='saisie-line'; var val=document.createElement('button'); val.type='button'; val.className='val-btn'; val.textContent='Valider'; line.appendChild(val); zone.appendChild(line);
+  var err=0,locked=false;
+  function parseVal(s){ s=String(s).trim().replace(/\u2212/g,'-').replace(/\s/g,''); if(s==='') return null;
+    if(/^-?\d+$/.test(s)) return {n:parseInt(s,10),d:1};
+    var m=s.match(/^(-?\d+)\/(-?\d+)$/); if(m){ var n=parseInt(m[1],10),d=parseInt(m[2],10); if(d===0) return 'zero'; if(d<0){n=-n;d=-d;} return {n:n,d:d}; }
+    return null; }
+  function check(){ if(locked) return; var raw=(inp.value||'').trim();
+    if(raw===''){ setFb(fbId,"Écris ta réponse, puis valide.",'err'); inp.focus(); return; }
+    var p=parseVal(raw);
+    if(p==='zero'){ err++; setFb(fbId,"Une fraction de dénominateur zéro n’existe pas.",'err'); shake(); return; }
+    if(p && (p.n*expDen===expSignedNum*p.d)){ locked=true; inp.disabled=true; val.disabled=true; inp.classList.add('cl-ok'); onOK(); }
+    else { err++; setFb(fbId, err>=2?(hints[1]||hints[0]):hints[0], err>=2?'struct':'err'); shake(); try{inp.focus();inp.select();}catch(e){} }
+  }
+  function shake(){ inp.classList.add('cl-wrong'); setTimeout(function(){inp.classList.remove('cl-wrong');},420); }
+  val.onclick=check; inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); check(); } };
+  try{ inp.focus(); }catch(e){}
+}
+/* sélection du diviseur : deux fractions complètes cliquables (la 2de est le diviseur) */
+function selectWholeFrac(zone, a,b,c,d, fbId, h1, h2, onOK){
+  zone.innerHTML=''; var sel=null,err=0,locked=false;
+  var row=document.createElement('div'); row.className='eqrow';
+  function card(n,dn,key){ var btn=document.createElement('button'); btn.type='button'; btn.className='frac-card'; btn.innerHTML=fracHTML(n,dn,'frac-md'); btn.setAttribute('aria-pressed','false'); btn.setAttribute('aria-label','fraction '+n+' sur '+dn); btn._k=key;
+    btn.onclick=function(){ if(locked)return; sel=key; Array.prototype.forEach.call(row.querySelectorAll('.frac-card'),function(x){x.setAttribute('aria-pressed','false');x.classList.remove('sel');}); btn.setAttribute('aria-pressed','true'); btn.classList.add('sel'); clearFb(fbId); }; return btn; }
+  var c1=card(a,b,'first'); var op=document.createElement('span'); op.className='op-sign'; op.setAttribute('role','img'); op.setAttribute('aria-label','divisé par'); op.textContent='÷'; var c2=card(c,d,'second');
+  row.appendChild(c1); row.appendChild(op); row.appendChild(c2); zone.appendChild(row);
+  var tags=document.createElement('div'); tags.className='nd-tags'; tags.style.display='none'; tags.innerHTML="<span>première fraction</span><span>diviseur</span>"; zone.appendChild(tags);
+  var line=document.createElement('div'); line.className='saisie-line'; var val=document.createElement('button'); val.type='button'; val.className='val-btn'; val.textContent='Valider'; line.appendChild(val); zone.appendChild(line);
+  val.onclick=function(){ if(locked)return; if(sel==='second'){ locked=true; c2.classList.add('cl-ok'); c1.disabled=c2.disabled=val.disabled=true; onOK(); }
+    else { err++; setFb(fbId, err>=2?h2:h1, err>=2?'struct':'err'); if(err>=2) tags.style.display='flex'; if(sel==='first'){ c1.classList.add('cl-wrong'); setTimeout(function(){c1.classList.remove('cl-wrong');},460);} } };
+  try{ c2.focus(); }catch(e){}
+}
+
+/* ── PARTIE 1 : observe-only (3/4 ÷ 1/2 = 3/2 ; sens « combien de groupes d'un demi ») ── */
+var OBS_LABELS=['Observer le quotient','Étape 1 · Écrire le demi en quarts','Étape 2 · Former un premier groupe','Étape 3 · Le quart restant','Étape 4 · Compter les groupes','Étape 5 · Le résultat de la division','Étape 6 · Transformer la division','Étape 7 · Vérifier par multiplication'];
+function obs(i){
+  document.getElementById('regle-label').textContent=OBS_LABELS[i];
+  var ex=document.getElementById('regle-expr'); ex.style.opacity='1'; ex.style.minHeight='';
+  document.getElementById('regle-pedago').parentElement.style.display='';
+  var zone=document.getElementById('regle-zone'); zone.innerHTML='';
+  clearFb('regle-fb'); clearNav('regle-nav');
+  var exprHTML='', pedagoHTML='', model='', sayTxt='';
+
+  if(i===0){
+    exprHTML=divLine(3,4,1,2,'frac-xl');
+    model=mesBand(['on','on','on',''],'trois quarts')+mesBand(['on','on','',''],'un demi = deux quarts');
+    pedagoHTML="Nous cherchons <span class='pedago-key'>combien de groupes d’un demi</span> peuvent être formés avec trois quarts.";
+    sayTxt="Trois quarts divisé par un demi. Combien de groupes d’un demi peut-on former avec trois quarts ?";
+  } else if(i===1){
+    exprHTML=divLine(3,4,1,2,'frac-md');
+    model=eqLine(1,2,2,4,'frac-sm')+mesBand(['on','on','',''],'un demi = deux quarts');
+    pedagoHTML="Un demi correspond à <span class='pedago-key'>deux quarts</span>.";
+    sayTxt="Un demi correspond à deux quarts.";
+  } else if(i===2){
+    exprHTML=divLine(3,4,1,2,'frac-md');
+    model=mesBand(['grp','grp','on',''],'un groupe d’un demi · un quart restant');
+    pedagoHTML="<span class='pedago-key'>Un premier groupe complet</span> d’un demi utilise deux quarts.";
+    sayTxt="Un premier groupe complet d’un demi utilise deux quarts. Il reste un quart.";
+  } else if(i===3){
+    exprHTML=divLine(3,4,1,2,'frac-md');
+    model=mesBand(['grp','grp','on',''],'le quart restant = la moitié d’un demi');
+    pedagoHTML="Le quart restant représente <span class='pedago-key'>la moitié d’un second groupe</span> d’un demi.";
+    sayTxt="Le quart restant représente la moitié d’un second groupe d’un demi.";
+  } else if(i===4){
+    exprHTML="<div class='eqrow'>"+numBig(1,'nb-md')+"<span class='op-sign'>+</span>"+fracHTML(1,2,'frac-md')+sg('=')+fracHTML(3,2,'frac-md')+"</div>";
+    pedagoHTML="Trois quarts contiennent un demi et demi, soit <span class='pedago-key'>trois demis de groupe</span>.";
+    sayTxt="Un plus un demi égale trois demis : trois demis de groupe.";
+  } else if(i===5){
+    exprHTML="<div class='eqrow'>"+fracHTML(3,4,'frac-md')+sg('÷')+fracHTML(1,2,'frac-md')+sg('=')+fracHTML(3,2,'frac-md')+"</div>";
+    pedagoHTML="Diviser par un demi revient ici à <span class='pedago-key'>compter des groupes</span> deux fois plus petits qu’une unité.";
+    sayTxt="Trois quarts divisé par un demi égale trois demis.";
+  } else if(i===6){
+    exprHTML="<div class='eqrow'>"+fracHTML(3,4,'frac-md')+sg('÷')+fracHTML(1,2,'frac-md')+sg('=')+fracHTML(3,4,'frac-md')+sg('×')+fracHTML(2,1,'frac-md')+"</div>";
+    model="<div class='kf-cards'><div class='kf-card'><span class='kf-lab'>Première fraction · conservée</span>"+fracHTML(3,4,'frac-sm')+"</div><div class='kf-card'><span class='kf-lab'>Diviseur · inversé</span>"+pairInv(fracHTML(1,2,'frac-sm'),fracHTML(2,1,'frac-sm'),'')+"</div></div>";
+    pedagoHTML="La première fraction <span class='pedago-key'>reste identique</span> ; la division devient une multiplication par <span class='pedago-key'>l’inverse du diviseur</span>.";
+    sayTxt="La première fraction reste identique ; la division devient une multiplication par l’inverse du diviseur, deux sur un.";
+  } else {
+    exprHTML="<div class='eqrow'>"+fracHTML(3,4,'frac-sm')+sg('×')+fracHTML(2,1,'frac-sm')+sg('=')+fracHTML(6,4,'frac-sm')+sg('=')+fracHTML(3,2,'frac-sm')+"</div>";
+    model="<div class='dc-badge'>Même résultat : 3/2</div>";
+    pedagoHTML="Le sens du partage et le calcul par l’inverse donnent <span class='pedago-key'>le même résultat</span>.";
+    sayTxt="Trois quarts multiplié par deux sur un égale six quarts égale trois demis : le même résultat.";
+  }
+
+  ex.innerHTML=exprHTML;
+  document.getElementById('regle-pedago').innerHTML=pedagoHTML;
+  if(model){ var md=document.createElement('div'); md.style.width='100%'; md.style.display='flex'; md.style.flexDirection='column'; md.style.alignItems='center'; md.style.gap='10px'; md.innerHTML=model; zone.appendChild(md); }
+
+  if(i<7){
+    var labels=['Écrire le demi en quarts','Former un premier groupe','Examiner le quart restant','Compter les groupes obtenus','Relier au quotient','Transformer la division','Vérifier par multiplication'];
+    var b=document.createElement('button'); b.type='button'; b.className='btn-etape'; b.textContent=labels[i]; b.onclick=function(){ obs(i+1); };
+    zone.appendChild(b); try{ b.focus(); }catch(e){}
+  } else {
+    var b1=document.createElement('button'); b1.type='button'; b1.className='btn-next'; b1.textContent='Revoir l’exemple'; b1.onclick=function(){ obs(0); };
+    var b2=document.createElement('button'); b2.type='button'; b2.className='btn-etape'; b2.textContent='Passer à l’exemple guidé →'; b2.onclick=function(){ renderEntete(1); guide1(); };
+    zone.appendChild(b1); zone.appendChild(b2); try{ b2.focus(); }catch(e){}
+  }
+  say(sayTxt);
+}
+
+/* ── helpers règle ── */
+function regleHead(label, exprHTML, consigne){
+  document.getElementById('regle-label').textContent=label;
+  var ex=document.getElementById('regle-expr'); ex.style.opacity='1'; ex.style.minHeight=''; ex.innerHTML=exprHTML;
+  document.getElementById('regle-pedago').parentElement.style.display=''; document.getElementById('regle-pedago').innerHTML=consigne;
+  clearFb('regle-fb'); clearNav('regle-nav'); document.getElementById('regle-zone').innerHTML='';
+}
+function twoHolders(){ var z=document.getElementById('regle-zone'); z.innerHTML=''; var gh=document.createElement('div'); gh.style.width='100%'; gh.style.marginBottom='12px'; z.appendChild(gh); var sh=document.createElement('div'); sh.style.width='100%'; z.appendChild(sh); return {gh:gh,sh:sh}; }
+function prodInline(a,b,c,d,size){ return fracHTML(a,b,size||'frac-sm')+sg('×')+fracHTML(c,d,size||'frac-sm'); }
+
+/* ── PARTIE 2 : 5/8 ÷ 3/4 = 5/6 ── */
+function guide1(){
+  regleHead('Étape 1 · Identifier le diviseur', '', "Sélectionne la fraction qui divise.");
+  var H=twoHolders();
+  selectWholeFrac(H.sh, 5,8, 3,4, 'regle-fb',
+    "Le diviseur est placé <span class='pedago-key'>après le signe ÷</span>.",
+    "La première fraction est 5/8 ; le diviseur, placé après ÷, est 3/4.",
+    function(){ H.gh.innerHTML=divLine(5,8,3,4,'frac-md'); setFb('regle-fb',"La fraction qui divise est trois quarts.",'ok'); showNav('regle-nav','Trouver son inverse →', guide2); });
+  say("Sélectionne la fraction qui divise.");
+}
+function guide2(){
+  regleHead('Étape 2 · Inverser le diviseur', "<div class='eqrow'>"+fracHTML(3,4,'frac-lg')+"</div>", "Écris l’inverse du diviseur.");
+  var H=twoHolders();
+  buildInvFields(H.sh, "<span class='calc-pre'>Inverse :</span>", 4, 3, 'regle-fb',
+    { val:"Le dénominateur de départ devient le numérateur de l’inverse : 4 sur 3.", val2:"L’inverse de 3/4 est 4/3.", sign:"3/4 est positif : son inverse l’est aussi." },
+    function(){ H.gh.innerHTML=pairInv(fracHTML(3,4,'frac-md'), fracHTML(4,3,'frac-md'), 'inverse'); setFb('regle-fb',"L’inverse de trois quarts est quatre tiers.",'ok'); showNav('regle-nav','Transformer la division →', guide3); },
+    { onSecondError:function(){ H.gh.innerHTML="<div class='miss-tags'><span>4 → numérateur</span><span>3 → dénominateur</span></div>"; } });
+  say("Écris l’inverse du diviseur trois quarts.");
+}
+function guide3(){
+  regleHead('Étape 3 · Choisir la transformation', "<div class='eqrow'>"+fracHTML(5,8,'frac-md')+sg('÷')+fracHTML(3,4,'frac-md')+"</div>", "Quelle expression remplace correctement la division ?");
+  var H=twoHolders();
+  buildPick(H.sh, [
+    {key:'A',html:prodInline(8,5,4,3),ok:false},
+    {key:'B',html:prodInline(5,8,4,3),ok:true},
+    {key:'C',html:prodInline(5,8,3,4),ok:false} ], 'regle-fb',
+    "<span class='pedago-key'>Garde la première fraction</span> et utilise <span class='pedago-key'>l’inverse de la seconde</span>.",
+    "Conserve 5/8 et multiplie par l’inverse 4/3.",
+    function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(5,8,'frac-sm')+sg('÷')+fracHTML(3,4,'frac-sm')+sg('=')+fracHTML(5,8,'frac-sm')+sg('×')+fracHTML(4,3,'frac-sm')+"</div>"; setFb('regle-fb',"La division est maintenant transformée en multiplication.",'ok'); showNav('regle-nav','Multiplier les numérateurs →', guide4); },
+    { onSecondError:function(){ H.gh.innerHTML="<div class='kf-cards'><div class='kf-card'><span class='kf-lab'>Première fraction · conservée</span>"+fracHTML(5,8,'frac-sm')+"</div><div class='kf-card'><span class='kf-lab'>Diviseur · inverse</span>"+pairInv(fracHTML(3,4,'frac-sm'),fracHTML(4,3,'frac-sm'),'')+"</div></div>"; } });
+  say("Quelle expression remplace correctement la division ?");
+}
+function guide4(){
+  regleHead('Étape 4 · Multiplier les numérateurs', "<div class='eqrow'>"+fracHTML(5,8,'frac-md')+sg('×')+fracHTML(4,3,'frac-md')+"</div>", "Multiplie les deux numérateurs de la nouvelle expression.");
+  var H=twoHolders();
+  calcField(H.sh, "<span class='calc-pre'>5 × 4 =</span>", 20, 'regle-fb',
+    ["Multiplie les deux numérateurs de la nouvelle expression.","5 × 4 = 20."],
+    function(){ H.gh.innerHTML=prodBlocks('5 × 4 = 20','8 × 3 = ?'); setFb('regle-fb',"Le numérateur du produit est 20.",'ok'); showNav('regle-nav','Multiplier les dénominateurs →', guide5); },
+    { onSecondError:function(){ H.gh.innerHTML=calcStack(['5 + 5 + 5 + 5 = 20']); } });
+  say("Multiplie cinq par quatre.");
+}
+function guide5(){
+  regleHead('Étape 5 · Multiplier les dénominateurs', "<div class='eqrow'>"+fracHTML(5,8,'frac-md')+sg('×')+fracHTML(4,3,'frac-md')+"</div>", "Multiplie les deux dénominateurs.");
+  var H=twoHolders(); H.gh.innerHTML=prodBlocks('5 × 4 = 20','8 × 3 = ?');
+  calcField(H.sh, "<span class='calc-pre'>8 × 3 =</span>", 24, 'regle-fb',
+    ["Multiplie les deux dénominateurs.","8 × 3 = 24."],
+    function(){ H.gh.innerHTML=prodBlocks('5 × 4 = 20','8 × 3 = 24'); setFb('regle-fb',"Le dénominateur du produit est 24.",'ok'); showNav('regle-nav','Construire le produit brut →', guide6); },
+    { onSecondError:function(){ H.gh.innerHTML=prodBlocks('5 × 4 = 20','8 + 8 + 8 = 24'); } });
+  say("Multiplie huit par trois.");
+}
+function guide6(){
+  regleHead('Étape 6 · Le produit brut', "<div class='eqrow'>"+fracHTML(5,8,'frac-md')+sg('×')+fracHTML(4,3,'frac-md')+sg('=')+"</div>", "Écris le produit brut, avant simplification.");
+  var H=twoHolders(); H.gh.innerHTML=prodBlocks('5 × 4 = 20','8 × 3 = 24');
+  buildFracFields(H.sh, '', 20, 24, 'regle-fb',
+    { num:"Utilise le résultat de 5 × 4 : le numérateur est 20.", num2:"Le numérateur est 20.", den:"Utilise le résultat de 8 × 3 : le dénominateur est 24.", den2:"Le dénominateur est 24.", inversion:"20 au-dessus, 24 en dessous." },
+    function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(5,8,'frac-sm')+sg('÷')+fracHTML(3,4,'frac-sm')+sg('=')+fracHTML(5,8,'frac-sm')+sg('×')+fracHTML(4,3,'frac-sm')+sg('=')+fracHTML(20,24,'frac-sm')+"</div>"; setFb('regle-fb',"Le quotient brut est vingt vingt-quatrièmes.",'ok'); showNav('regle-nav','Simplifier le quotient →', guide7); });
+  say("Écris le produit brut, vingt sur vingt-quatre.");
+}
+function guide7(){
+  regleHead('Étape 7 · Simplifier', "<div class='eqrow'>"+fracHTML(20,24,'frac-md')+sg('=')+"</div>", "Simplifie complètement vingt vingt-quatrièmes.");
+  var H=twoHolders();
+  buildSimplFields(H.sh, '', 5, 6, 'regle-fb',
+    { val:"20 et 24 sont tous les deux divisibles par 4.", val2:"20 ÷ 4 = 5 et 24 ÷ 4 = 6.", irr:"Continue : 5 et 6 n’ont plus de facteur commun, mais la valeur doit déjà être correcte.", irr2:"Écris 5/6." },
+    function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(5,8,'frac-sm')+sg('÷')+fracHTML(3,4,'frac-sm')+sg('=')+fracHTML(5,8,'frac-sm')+sg('×')+fracHTML(4,3,'frac-sm')+sg('=')+fracHTML(20,24,'frac-sm')+sg('=')+fracHTML(5,6,'frac-sm')+"</div>"; setFb('regle-fb',"Cinq huitièmes divisé par trois quarts est égal à cinq sixièmes.",'ok'); showNav('regle-nav','Voir ce qu’il faut retenir →', function(){ renderEntete(2); onRetient(); }); },
+    { onSecondError:function(){ H.gh.innerHTML=divBlocks([{lab:'numérateur',eq:'20 ÷ 4 = 5'},{lab:'dénominateur',eq:'24 ÷ 4 = 6'}]); } });
+  say("Simplifie complètement vingt sur vingt-quatre.");
+}
+
+/* ── PARTIE 3 : On retient ── */
+function onRetient(){
+  document.getElementById('regle-label').textContent='On retient';
+  var ex=document.getElementById('regle-expr'); ex.innerHTML=''; ex.style.minHeight='0';
+  document.getElementById('regle-pedago').innerHTML=''; document.getElementById('regle-pedago').parentElement.style.display='none';
+  clearFb('regle-fb'); clearNav('regle-nav');
+  document.getElementById('regle-zone').innerHTML=
+    "<div class='recap'>"
+    + "<ul class='recap-list'>"
+      + "<li>Je conserve <span class='pedago-key'>la première fraction</span>.</li>"
+      + "<li>Je remplace <span class='pedago-key'>le signe ÷ par le signe ×</span> et je prends <span class='pedago-key'>l’inverse de la seconde fraction</span>.</li>"
+      + "<li><span class='pedago-key'>Je multiplie les fractions</span> puis je simplifie <span class='pedago-key'>si nécessaire</span>.</li>"
+    + "</ul>"
+    + "<div class='recap-cards'>"
+      + "<div class='recap-fcard'><span class='rf-cap'>Fraction ÷ fraction</span><div class='eqrow' style='font-size:14px'>"+fracHTML(2,7,'frac-sm')+sg('÷')+fracHTML(3,5,'frac-sm')+sg('=')+fracHTML(2,7,'frac-sm')+sg('×')+fracHTML(5,3,'frac-sm')+"</div><span class='rf-txt'>Seule la seconde fraction est inversée.</span></div>"
+      + "<div class='recap-fcard'><span class='rf-cap'>Fraction ÷ entier</span><div class='eqrow' style='font-size:14px'>"+fracHTML(4,9,'frac-sm')+sg('÷')+numBig(3,'nb-md')+sg('=')+fracHTML(4,9,'frac-sm')+sg('×')+fracHTML(1,3,'frac-sm')+"</div><span class='rf-txt'>L’entier 3 s’écrit 3 sur 1 ; son inverse est 1 sur 3.</span></div>"
+      + "<div class='recap-fcard'><span class='rf-cap'>Entier ÷ fraction</span><div class='eqrow' style='font-size:14px'>"+numBig(2,'nb-md')+sg('÷')+fracHTML(3,4,'frac-sm')+sg('=')+fracHTML(2,1,'frac-sm')+sg('×')+fracHTML(4,3,'frac-sm')+sg('=')+fracHTML(8,3,'frac-sm')+"</div><span class='rf-txt'>Diviser par une fraction inférieure à 1 peut augmenter le résultat.</span></div>"
+    + "</div>"
+    + "<div class='recap-warn'>N’inverse <span class='pedago-key'>jamais la première fraction</span>.</div>"
+    + "<div class='recap-warn' style='margin-top:8px;'>Il est <span class='pedago-key'>impossible de diviser par zéro</span>.</div>"
+    + "</div>";
+  document.getElementById('regle-to-exos').style.display='flex';
+  try{ document.querySelector('#regle-to-exos .btn-compris').focus(); }catch(e){}
+  say("On retient. Je conserve la première fraction. Je remplace le signe divisé par le signe multiplié et je prends l’inverse de la seconde fraction. Je multiplie puis je simplifie si nécessaire.");
+}
+
+/* ════════════════════════════════════════════════════════════
+   PHASE 2 — EXERCICES (7, hors score)
+   ════════════════════════════════════════════════════════════ */
+var exoIdx=0;
+function goExos(){ exoIdx=0; allerVers('ecran-regle','ecran-cours'); jouerExo(); }
+function exoHeader(sit, consigne){
+  document.getElementById('cours-badge').textContent='Exercice '+(exoIdx+1)+' / 7';
+  document.getElementById('cours-fill').style.width=Math.round(exoIdx/7*100)+'%';
+  document.getElementById('cours-prog-num').textContent=(exoIdx<5)?'Avec aide':'En autonomie';
+  document.getElementById('exo-sit').textContent=sit;
+  document.getElementById('exo-consigne').innerHTML=mathText(consigne);
+  document.getElementById('exo-bulle').style.display='none'; document.getElementById('exo-bulle-txt').innerHTML='';
+  document.getElementById('exo-zone').innerHTML=''; clearFb('exo-fb'); clearNav('exo-nav');
+}
+function setExoExpr(html){ var ez=document.getElementById('exo-expr'); ez.style.display=''; ez.innerHTML=html; }
+function setConsigne(html){ document.getElementById('exo-consigne').innerHTML=mathText(html); }
+function exoNext(){ if(exoIdx<6){ exoIdx++; jouerExo(); } else { allerVers('ecran-cours','ecran-transition'); } }
+function exoDone(concl){ setFb('exo-fb', concl, 'ok'); showNav('exo-nav', exoIdx===6?'Accéder au quiz →':'Voir l’exercice suivant →', exoNext); }
+function exoHolders(){ var z=document.getElementById('exo-zone'); z.innerHTML=''; var gh=document.createElement('div'); gh.style.width='100%'; gh.style.marginBottom='12px'; z.appendChild(gh); var sh=document.createElement('div'); sh.style.width='100%'; z.appendChild(sh); return {gh:gh,sh:sh}; }
+function subZone(parent){ var s=document.createElement('div'); s.style.width='100%'; parent.innerHTML=''; parent.appendChild(s); return s; }
+function paren(html){ return "<span class='et-sep'>(</span>"+html+"<span class='et-sep'>)</span>"; }
+
+function jouerExo(){
+  switch(exoIdx){
+
+    case 0: { /* 2/3 ÷ 1/4 → 8/3 */
+      exoHeader('Division par une fraction', "Écris l’inverse du diviseur.");
+      setExoExpr(divLine(2,3,1,4,'frac-xl'));
+      var H=exoHolders();
+      buildInvFields(H.sh, "<span class='calc-pre'>Inverse de 1/4 :</span>", 4, 1, 'exo-fb',
+        { val:"L’inverse de 1/4 échange les rôles : 4 sur 1.", val2:"L’inverse de 1/4 est 4/1.", sign:"1/4 est positif : son inverse l’est aussi." },
+        function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(2,3,'frac-sm')+sg('÷')+fracHTML(1,4,'frac-sm')+sg('=')+fracHTML(2,3,'frac-sm')+sg('×')+fracHTML(4,1,'frac-sm')+"</div>"; setFb('exo-fb',"Conserve 2/3 et multiplie par 4/1.",'ok'); clearNav('exo-nav'); setConsigne("Écris le quotient simplifié.");
+          buildSimplFields(subZone(H.sh), '', 8, 3, 'exo-fb',
+            { val:"2 × 4 = 8 et 3 × 1 = 3, soit 8/3.", val2:"Le quotient est 8/3.", irr:"8 et 3 n’ont pas de facteur commun : 8/3 est déjà irréductible.", irr2:"Écris 8/3." },
+            function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(2,3,'frac-sm')+sg('÷')+fracHTML(1,4,'frac-sm')+sg('=')+fracHTML(2,3,'frac-sm')+sg('×')+fracHTML(4,1,'frac-sm')+sg('=')+fracHTML(8,3,'frac-sm')+"</div>"; exoDone("2/3 ÷ 1/4 = 2/3 × 4/1 = 8/3."); }); },
+        { onSecondError:function(){ H.gh.innerHTML=pairInv(fracHTML(1,4,'frac-sm'),fracHTML(4,1,'frac-sm'),'inverse'); } });
+      break; }
+
+    case 1: { /* 5/6 ÷ 5/12 → 2 */
+      exoHeader('Quotient égal à un entier', "Écris l’inverse du diviseur.");
+      setExoExpr(divLine(5,6,5,12,'frac-xl'));
+      var H=exoHolders();
+      buildInvFields(H.sh, "<span class='calc-pre'>Inverse de 5/12 :</span>", 12, 5, 'exo-fb',
+        { val:"L’inverse de 5/12 est 12 sur 5.", val2:"L’inverse de 5/12 est 12/5.", sign:"5/12 est positif : son inverse l’est aussi." },
+        function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(5,6,'frac-sm')+sg('÷')+fracHTML(5,12,'frac-sm')+sg('=')+fracHTML(5,6,'frac-sm')+sg('×')+fracHTML(12,5,'frac-sm')+"</div>"; setFb('exo-fb',"La seconde fraction devient douze cinquièmes.",'ok'); clearNav('exo-nav'); setConsigne("Calcule le quotient (le résultat est un entier).");
+          buildValField(subZone(H.sh), "<span class='calc-pre'>=</span>", 2, 1, 'exo-fb',
+            ["Simplifie : 5 avec 5 et 12 avec 6. Il reste un entier.","5/6 × 12/5 = 60/30 = 2."],
+            function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(5,6,'frac-sm')+sg('÷')+fracHTML(5,12,'frac-sm')+sg('=')+fracHTML(5,6,'frac-sm')+sg('×')+fracHTML(12,5,'frac-sm')+sg('=')+numBig(2,'nb-md')+"</div>"; exoDone("5/6 ÷ 5/12 = 5/6 × 12/5 = 2."); }); },
+        { onSecondError:function(){ H.gh.innerHTML=divBlocks([{lab:'5 avec 5',eq:'5 ÷ 5 = 1'},{lab:'12 avec 6',eq:'12 ÷ 6 = 2'}]); } });
+      break; }
+
+    case 2: { /* 7/9 ÷ 2 → 7/18 */
+      exoHeader('Fraction divisée par un entier', "Écris d’abord 2 sous forme de fraction de dénominateur 1.");
+      setExoExpr("<div class='eqrow'>"+fracHTML(7,9,'frac-xl')+sg('÷')+numBig(2,'nb-lg')+"</div>");
+      var H=exoHolders();
+      buildFracFields(H.sh, "<span class='eqrow'>"+numBig(2,'nb-sm')+sg('=')+"</span>", 2, 1, 'exo-fb',
+        { num:"L’entier 2 s’écrit deux sur un : le numérateur est 2.", num2:"Le numérateur est 2.", den:"Le dénominateur d’un entier écrit en fraction est 1.", den2:"Le dénominateur est 1.", inversion:"2 au-dessus, 1 en dessous." },
+        function(){ H.gh.innerHTML="<div class='eqrow'>"+numBig(2,'nb-md')+sg('=')+fracHTML(2,1,'frac-md')+"</div>"; setFb('exo-fb',"2 = 2/1.",'ok'); clearNav('exo-nav'); setConsigne("Écris l’inverse de 2/1.");
+          buildInvFields(subZone(H.sh), "<span class='calc-pre'>Inverse :</span>", 1, 2, 'exo-fb',
+            { val:"Diviser par 2 revient à multiplier par un demi : 1 sur 2.", val2:"L’inverse de 2 est 1/2.", sign:"2 est positif : son inverse l’est aussi." },
+            function(){ H.gh.innerHTML=pairInv(fracHTML(2,1,'frac-sm'),fracHTML(1,2,'frac-sm'),'inverse'); setFb('exo-fb',"Diviser par 2 revient à multiplier par un demi.",'ok'); clearNav('exo-nav'); setConsigne("Calcule le quotient simplifié.");
+              buildSimplFields(subZone(H.sh), "<span class='eqrow'>"+fracHTML(7,9,'frac-sm')+sg('×')+fracHTML(1,2,'frac-sm')+sg('=')+"</span>", 7, 18, 'exo-fb',
+                { val:"7 × 1 = 7 et 9 × 2 = 18, soit 7/18.", val2:"Le quotient est 7/18.", irr:"7 et 18 n’ont pas de facteur commun.", irr2:"Écris 7/18." },
+                function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(7,9,'frac-sm')+sg('÷')+numBig(2,'nb-md')+sg('=')+fracHTML(7,9,'frac-sm')+sg('×')+fracHTML(1,2,'frac-sm')+sg('=')+fracHTML(7,18,'frac-sm')+"</div>"; exoDone("7/9 ÷ 2 = 7/9 × 1/2 = 7/18."); }); }); });
+      break; }
+
+    case 3: { /* 3 ÷ 4/5 → 15/4 */
+      exoHeader('Entier divisé par une fraction', "Écris d’abord 3 sous forme de fraction de dénominateur 1.");
+      setExoExpr("<div class='eqrow'>"+numBig(3,'nb-xl')+sg('÷')+fracHTML(4,5,'frac-xl')+"</div>");
+      var H=exoHolders();
+      buildFracFields(H.sh, "<span class='eqrow'>"+numBig(3,'nb-sm')+sg('=')+"</span>", 3, 1, 'exo-fb',
+        { num:"L’entier 3 s’écrit trois sur un : le numérateur est 3.", num2:"Le numérateur est 3.", den:"Le dénominateur d’un entier écrit en fraction est 1.", den2:"Le dénominateur est 1.", inversion:"3 au-dessus, 1 en dessous." },
+        function(){ H.gh.innerHTML="<div class='eqrow'>"+numBig(3,'nb-md')+sg('=')+fracHTML(3,1,'frac-md')+"</div>"; setFb('exo-fb',"3 = 3/1.",'ok'); clearNav('exo-nav'); setConsigne("La division est transformée. Calcule le quotient.");
+          H.gh.innerHTML="<div class='eqrow'>"+numBig(3,'nb-md')+sg('÷')+fracHTML(4,5,'frac-sm')+sg('=')+fracHTML(3,1,'frac-sm')+sg('×')+fracHTML(5,4,'frac-sm')+"</div>";
+          buildSimplFields(subZone(H.sh), "<span class='eqrow'>"+fracHTML(3,1,'frac-sm')+sg('×')+fracHTML(5,4,'frac-sm')+sg('=')+"</span>", 15, 4, 'exo-fb',
+            { val:"3 × 5 = 15 et 1 × 4 = 4. Diviser par 4/5 peut donner un résultat <span class='pedago-key'>supérieur à 3</span>.", val2:"Le quotient est 15/4.", irr:"15 et 4 n’ont pas de facteur commun.", irr2:"Écris 15/4." },
+            function(){ H.gh.innerHTML="<div class='eqrow'>"+numBig(3,'nb-md')+sg('÷')+fracHTML(4,5,'frac-sm')+sg('=')+fracHTML(3,1,'frac-sm')+sg('×')+fracHTML(5,4,'frac-sm')+sg('=')+fracHTML(15,4,'frac-sm')+"</div>"; exoDone("3 ÷ 4/5 = 3/1 × 5/4 = 15/4, supérieur à 3."); },
+            { onSecondError:function(){ H.gh.innerHTML="<div class='miss-tags'><span>3 unités découpées en cinquièmes contiennent 15 cinquièmes → 15/4</span></div>"; } }); });
+      break; }
+
+    case 4: { /* 7/12 ÷ 14/9 → 3/8 (simplifier avant) */
+      exoHeader('Simplifier avant de multiplier', "Écris l’inverse du diviseur.");
+      setExoExpr(divLine(7,12,14,9,'frac-xl'));
+      var H=exoHolders();
+      buildInvFields(H.sh, "<span class='calc-pre'>Inverse de 14/9 :</span>", 9, 14, 'exo-fb',
+        { val:"L’inverse de 14/9 est 9 sur 14.", val2:"L’inverse de 14/9 est 9/14.", sign:"14/9 est positif : son inverse l’est aussi." },
+        function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(7,12,'frac-sm')+sg('×')+fracHTML(9,14,'frac-sm')+"</div>"; setFb('exo-fb',"On peut simplifier avant de multiplier.",'ok'); clearNav('exo-nav'); setConsigne("Quel facteur commun simplifie 7 et 14 ?");
+          calcField(subZone(H.sh), "<span class='calc-pre'>Facteur commun de 7 et 14 :</span>", 7, 'exo-fb',
+            ["7 divise 7 et 14.","7 ÷ 7 = 1 et 14 ÷ 7 = 2."],
+            function(){ setFb('exo-fb',"7 et 14 se simplifient par 7.",'ok'); clearNav('exo-nav'); setConsigne("Quel facteur commun simplifie 9 et 12 ?");
+              calcField(subZone(H.sh), "<span class='calc-pre'>Facteur commun de 9 et 12 :</span>", 3, 'exo-fb',
+                ["3 divise 9 et 12.","9 ÷ 3 = 3 et 12 ÷ 3 = 4."],
+                function(){ H.gh.innerHTML=divBlocks([{lab:'7 et 14',eq:'÷ 7'},{lab:'9 et 12',eq:'÷ 3'}])+"<div class='eqrow' style='margin-top:8px'>"+fracHTML(1,4,'frac-sm')+sg('×')+fracHTML(3,2,'frac-sm')+"</div>"; setFb('exo-fb',"Après simplification : 1/4 × 3/2.",'ok'); clearNav('exo-nav'); setConsigne("Écris le quotient simplifié.");
+                  buildSimplFields(subZone(H.sh), '', 3, 8, 'exo-fb',
+                    { val:"1 × 3 = 3 et 4 × 2 = 8, soit 3/8.", val2:"Le quotient est 3/8.", irr:"3 et 8 n’ont pas de facteur commun.", irr2:"Écris 3/8." },
+                    function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(7,12,'frac-sm')+sg('÷')+fracHTML(14,9,'frac-sm')+sg('=')+fracHTML(7,12,'frac-sm')+sg('×')+fracHTML(9,14,'frac-sm')+sg('=')+fracHTML(3,8,'frac-sm')+"</div>"; exoDone("7/12 ÷ 14/9 = 7/12 × 9/14 = 3/8 (après simplification par 7 et par 3)."); }); }); }); });
+      break; }
+
+    case 5: { /* -5/8 ÷ 15/16 → -2/3 */
+      exoHeader('Quotient négatif', "Écris l’inverse du diviseur.");
+      setExoExpr("<div class='eqrow'>"+sfrac(-5,8,'frac-xl')+sg('÷')+fracHTML(15,16,'frac-xl')+"</div>");
+      var H=exoHolders();
+      buildInvFields(H.sh, "<span class='calc-pre'>Inverse de 15/16 :</span>", 16, 15, 'exo-fb',
+        { val:"L’inverse de 15/16 est 16 sur 15.", val2:"L’inverse de 15/16 est 16/15.", sign:"15/16 est positif : son inverse l’est aussi." },
+        function(){ H.gh.innerHTML="<div class='eqrow'>"+paren(sfrac(-5,8,'frac-sm'))+sg('×')+fracHTML(16,15,'frac-sm')+"</div>"; setFb('exo-fb',"Conserve −5/8 et multiplie par 16/15.",'ok'); clearNav('exo-nav'); setConsigne("Écris le résultat simplifié.");
+          buildInvFields(subZone(H.sh), '', -2, 3, 'exo-fb',
+            { val:"−5 × 16 = −80 et 8 × 15 = 120, soit −80/120 = −2/3.", val2:"Le quotient est −2/3.", sign:"Le premier nombre est négatif et le diviseur positif : <span class='pedago-key'>le quotient est négatif</span>.", sign2:"Le quotient est −2/3, négatif." },
+            function(){ H.gh.innerHTML="<div class='eqrow'>"+sfrac(-5,8,'frac-sm')+sg('÷')+fracHTML(15,16,'frac-sm')+sg('=')+sfrac(-2,3,'frac-sm')+"</div>"; exoDone("−5/8 ÷ 15/16 = −5/8 × 16/15 = −2/3 (le quotient reste négatif)."); },
+            { requireIrreducible:true, onSecondError:function(){ H.gh.innerHTML="<div class='miss-tags'><span>négatif ÷ positif = négatif</span></div>"; } }); });
+      break; }
+
+    case 6: { /* corriger multiplication directe : 4/7 ÷ 2/3 → 6/7 */
+      exoHeader('Corriger une erreur', "Un élève écrit : 4/7 ÷ 2/3 = (4 × 2) / (7 × 3) = 8/21. Cette transformation est-elle correcte ?");
+      setExoExpr("<div class='eqrow'>"+fracHTML(4,7,'frac-sm')+sg('÷')+fracHTML(2,3,'frac-sm')+sg('=')+fracHTML(8,21,'frac-sm')+"</div>");
+      var H=exoHolders();
+      buildPick(H.sh, [ {lbl:'correcte',ok:false}, {lbl:'incorrecte',ok:true} ], 'exo-fb',
+        "Avant de multiplier, il faut remplacer la seconde fraction par <span class='pedago-key'>son inverse</span>.","C’est incorrecte : l’élève a multiplié directement sans inverser le diviseur.",
+        function(){ setFb('exo-fb',"C’est incorrecte : il a multiplié directement.",'ok'); clearNav('exo-nav'); setConsigne("Quelle fraction doit être inversée ?");
+          var s2=document.createElement('div'); s2.style.width='100%'; H.sh.appendChild(s2);
+          buildPick(subZone(s2), [ {key:'A',html:fracHTML(4,7,'frac-sm'),ok:false}, {key:'B',html:fracHTML(2,3,'frac-sm'),ok:true}, {key:'C',html:'Les deux fractions',ok:false} ], 'exo-fb',
+            "Seule la fraction placée après le signe ÷ est inversée.","Le diviseur 2/3 doit être remplacé par 3/2 ; la première fraction reste inchangée.",
+            function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(4,7,'frac-sm')+sg('÷')+fracHTML(2,3,'frac-sm')+sg('=')+fracHTML(4,7,'frac-sm')+sg('×')+fracHTML(3,2,'frac-sm')+"</div>"; setFb('exo-fb',"Le diviseur 2/3 devient 3/2.",'ok'); clearNav('exo-nav'); setConsigne("Écris le quotient simplifié.");
+              buildSimplFields(subZone(s2), '', 6, 7, 'exo-fb',
+                { val:"4 × 3 = 12 et 7 × 2 = 14, soit 12/14 = 6/7.", val2:"Le quotient est 6/7.", irr:"6 et 7 n’ont pas de facteur commun.", irr2:"Écris 6/7." },
+                function(){ H.gh.innerHTML="<div class='eqrow'>"+fracHTML(4,7,'frac-sm')+sg('÷')+fracHTML(2,3,'frac-sm')+sg('=')+fracHTML(4,7,'frac-sm')+sg('×')+fracHTML(3,2,'frac-sm')+sg('=')+fracHTML(12,14,'frac-sm')+sg('=')+fracHTML(6,7,'frac-sm')+"</div>"; exoDone("4/7 ÷ 2/3 = 4/7 × 3/2 = 12/14 = 6/7 (et non 8/21)."); },
+                { onSecondError:function(){ H.gh.innerHTML=pairInv(fracHTML(2,3,'frac-sm'),fracHTML(3,2,'frac-sm'),'inverse')+"<div class='miss-tags' style='margin-top:8px'><span>4 × 3 = 12</span><span>7 × 2 = 14</span></div>"; } }); }); });
+      break; }
+  }
+  say(document.getElementById('exo-consigne').textContent);
+}
+
+/* ════════════════════════════════════════════════════════════
+   PHASE 3 — QUIZ (10 : 5 QCM + 5 saisies, seuil 8/10)
+   QCM corrects imposés : Q1 B · Q3 C · Q5 A · Q7 B · Q9 C
+   ════════════════════════════════════════════════════════════ */
+var QUIZ=[
+  { type:'qcm', cat:'division_fraction',
+    cons:'Calcule :', exprHTML:divLine(3,5,2,7,'frac-md'),
+    opts:[ {key:'A',html:fracHTML(6,35,'frac-md'),correct:false}, {key:'B',html:fracHTML(21,10,'frac-md'),correct:true}, {key:'C',html:fracHTML(10,21,'frac-md'),correct:false} ],
+    corrHTML:fracHTML(21,10,'frac-sm'), corr:'21/10', say:'Calcule trois cinquièmes divisé par deux septièmes.' },
+
+  { type:'fracsaisie', cat:'division_fraction', expSignedNum:1, expDen:2, simp:false,
+    cons:'Calcule :', exprHTML:divLine(7,8,7,4,'frac-md'),
+    corrHTML:fracHTML(1,2,'frac-sm'), corr:'1/2', say:'Calcule sept huitièmes divisé par sept quarts.' },
+
+  { type:'qcm', cat:'passage_division_multiplication',
+    cons:'Quelle règle est correcte pour calculer a/b ÷ c/d ?', exprHTML:"<div class='eqrow'>"+fracHTML('a','b','frac-md')+sg('÷')+fracHTML('c','d','frac-md')+"</div>",
+    opts:[ {key:'A',html:'Inverser la première fraction puis multiplier.',correct:false},
+           {key:'B',html:'Multiplier directement les deux fractions sans changement.',correct:false},
+           {key:'C',html:'Conserver la première fraction et multiplier par l’inverse de la seconde.',correct:true} ],
+    corr:'Conserver la première fraction et multiplier par l’inverse de la seconde.', say:'Quelle règle est correcte pour diviser une fraction par une fraction ?' },
+
+  { type:'fracsaisie', cat:'simplification_apres', expSignedNum:3, expDen:4, simp:true,
+    cons:'Calcule et donne une fraction simplifiée :', exprHTML:divLine(5,6,10,9,'frac-md'),
+    corrHTML:fracHTML(3,4,'frac-sm'), corr:'3/4', say:'Calcule cinq sixièmes divisé par dix neuvièmes.' },
+
+  { type:'qcm', cat:'entier_divise_fraction',
+    cons:'Calcule :', exprHTML:"<div class='eqrow'>"+numBig(4,'nb-md')+sg('÷')+fracHTML(2,3,'frac-md')+"</div>",
+    opts:[ {key:'A',html:numBig(6,'nb-md'),correct:true}, {key:'B',html:fracHTML(8,3,'frac-md'),correct:false}, {key:'C',html:fracHTML(2,3,'frac-md'),correct:false} ],
+    corrHTML:numBig(6,'nb-md'), corr:'6', say:'Calcule quatre divisé par deux tiers.' },
+
+  { type:'fracsaisie', cat:'simplification_apres', expSignedNum:2, expDen:3, simp:true,
+    cons:'Calcule et donne une fraction simplifiée :', exprHTML:divLine(3,7,9,14,'frac-md'),
+    corrHTML:fracHTML(2,3,'frac-sm'), corr:'2/3', say:'Calcule trois septièmes divisé par neuf quatorzièmes.' },
+
+  { type:'qcm', cat:'division_par_un',
+    cons:'Calcule :', exprHTML:"<div class='eqrow'>"+fracHTML(5,8,'frac-md')+sg('÷')+numBig(1,'nb-md')+"</div>",
+    opts:[ {key:'A',html:fracHTML(8,5,'frac-md'),correct:false}, {key:'B',html:fracHTML(5,8,'frac-md'),correct:true}, {key:'C',html:numBig(0,'nb-md'),correct:false} ],
+    corrHTML:fracHTML(5,8,'frac-sm'), corr:'5/8', say:'Calcule cinq huitièmes divisé par un.' },
+
+  { type:'fracsaisie', cat:'signe_quotient', expSignedNum:-3, expDen:2, simp:false,
+    cons:'Calcule :', exprHTML:"<div class='eqrow'>"+sfrac(-11,12,'frac-md')+sg('÷')+fracHTML(11,18,'frac-md')+"</div>",
+    corrHTML:sfrac(-3,2,'frac-sm'), corr:'-3/2', say:'Calcule moins onze douzièmes divisé par onze dix-huitièmes.' },
+
+  { type:'qcm', cat:'division_fraction',
+    cons:'Calcule :', exprHTML:divLine(2,5,3,10,'frac-md'),
+    opts:[ {key:'A',html:fracHTML(6,50,'frac-md'),correct:false}, {key:'B',html:fracHTML(3,4,'frac-md'),correct:false}, {key:'C',html:fracHTML(4,3,'frac-md'),correct:true} ],
+    corrHTML:fracHTML(4,3,'frac-sm'), corr:'4/3', say:'Calcule deux cinquièmes divisé par trois dixièmes.' },
+
+  { type:'fracsaisie', cat:'simplification_apres', expSignedNum:5, expDen:6, simp:true,
+    cons:'Calcule et donne une fraction simplifiée :', exprHTML:divLine(7,15,14,25,'frac-md'),
+    corrHTML:fracHTML(5,6,'frac-sm'), corr:'5/6', say:'Calcule sept quinzièmes divisé par quatorze vingt-cinquièmes.' }
+];
+var qIdx=0, quizSel=null, quizValidated=false, quizScore=0, RESULTS=[];
+
+function goQuiz(){ qIdx=0; quizScore=0; RESULTS=[]; allerVers('ecran-transition','ecran-quiz'); jouerQuiz(); }
+function revoirRegle(){ allerVers('ecran-final','ecran-regle'); document.getElementById('regle-pedago').parentElement.style.display=''; document.getElementById('regle-expr').style.minHeight=''; demarrerRegle(); }
+function recommencerQuiz(){ qIdx=0; quizScore=0; RESULTS=[]; allerVers('ecran-final','ecran-quiz'); jouerQuiz(); }
+function recommencerTout(){ exoIdx=0; qIdx=0; quizScore=0; RESULTS=[]; quizSel=null;
+  document.getElementById('regle-pedago').parentElement.style.display=''; document.getElementById('regle-expr').style.minHeight='';
+  allerVers('ecran-final','ecran-accueil'); try{ document.getElementById('btn-commencer').focus(); }catch(e){} }
+
+function jouerQuiz(){
+  quizSel=null; quizValidated=false;
+  var q=QUIZ[qIdx];
+  document.getElementById('prog-label-q').textContent='Question '+(qIdx+1)+' / '+QUIZ.length;
+  document.getElementById('prog-fill-q').style.width=Math.round(qIdx/QUIZ.length*100)+'%';
+  document.getElementById('quiz-consigne').innerHTML=mathText(q.cons);
+  var ez=document.getElementById('quiz-expr');
+  if(q.exprHTML){ ez.style.display=''; ez.innerHTML="<div style='display:flex;justify-content:center;'>"+q.exprHTML+"</div>"; } else { ez.style.display='none'; ez.innerHTML=''; }
+  clearFb('quiz-fb');
+  var zone=document.getElementById('quiz-zone'); zone.innerHTML='';
+  document.getElementById('quiz-btn').textContent='Valider';
+  if(q.type==='qcm'){
+    var col=document.createElement('div'); col.className='opt-col'; zone.appendChild(col);
+    q.opts.forEach(function(o,oi){
+      var b=document.createElement('button'); b.type='button'; b.className='sc-opt';
+      b.innerHTML="<span class='opt-key'>"+o.key+"</span><span class='opt-lbl'>"+(o.html||R(o.lbl))+"</span>";
+      b.setAttribute('aria-pressed','false'); b._idx=oi; b._ok=!!o.correct;
+      b.onclick=function(){ if(quizValidated) return;
+        Array.prototype.forEach.call(col.querySelectorAll('.sc-opt'),function(x){ x.classList.remove('chosen'); x.setAttribute('aria-pressed','false'); });
+        b.classList.add('chosen'); b.setAttribute('aria-pressed','true'); quizSel=b; clearFb('quiz-fb'); };
+      col.appendChild(b);
+    });
+    try{ col.querySelector('.sc-opt').focus(); }catch(e){}
+  } else {
+    var wrap=document.createElement('div'); wrap.className='fracfields-line';
+    var ff=document.createElement('span'); ff.className='frac-fields';
+    var inNum=document.createElement('input'); inNum.type='text'; inNum.id='quiz-fnum'; inNum.className='frac-inp signed'; inNum.setAttribute('inputmode','text'); inNum.setAttribute('autocomplete','off'); inNum.setAttribute('aria-label','numérateur du quotient, signe éventuel');
+    var bar=document.createElement('span'); bar.className='frac-bar';
+    var inDen=document.createElement('input'); inDen.type='text'; inDen.id='quiz-fden'; inDen.className='frac-inp'; inDen.setAttribute('inputmode','numeric'); inDen.setAttribute('autocomplete','off'); inDen.setAttribute('aria-label','dénominateur du quotient');
+    ff.appendChild(inNum); ff.appendChild(bar); ff.appendChild(inDen); wrap.appendChild(ff); zone.appendChild(wrap);
+    inNum.onkeydown=inDen.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); quizAction(); } };
+    try{ inNum.focus(); }catch(e){}
+  }
+  say(q.say);
+}
+function quizCheck(q){
+  if(q.type==='qcm'){ return quizSel ? !!quizSel._ok : null; }
+  var n=document.getElementById('quiz-fnum'), d=document.getElementById('quiz-fden');
+  var nv=n?(n.value||'').trim():'', dv=d?(d.value||'').trim():'';
+  if(nv===''||dv==='') return null;
+  var ni=parseSignedInt(nv), di=parseSignedInt(dv);
+  if(ni===null||di===null||di===0) return false;
+  var sn=ni, dd=di; if(dd<0){ sn=-sn; dd=-dd; }
+  var equal=(sn*q.expDen===q.expSignedNum*dd);          /* équivalence au quotient (signe inclus) */
+  if(q.simp){ return equal && (pgcd(Math.abs(sn),dd)===1); }   /* forme irréductible exigée */
+  return equal;
+}
+function quizAction(){
+  var q=QUIZ[qIdx];
+  if(!quizValidated){
+    var res=quizCheck(q);
+    if(res===null){ setFb('quiz-fb',(q.type==='qcm'?"Choisis une réponse, puis valide.":"Complète ta réponse, puis valide."),'neutral'); return; }
+    quizValidated=true; if(res) quizScore++;
+    var given;
+    if(q.type==='qcm') given=(quizSel?quizSel._idx:null);
+    else given=((((document.getElementById('quiz-fnum')||{}).value)||'')+'/'+(((document.getElementById('quiz-fden')||{}).value)||''));
+    RESULTS.push({ q:q, ok:!!res, given:given });
+    var zone=document.getElementById('quiz-zone');
+    Array.prototype.forEach.call(zone.querySelectorAll('button, input'), function(el){ el.disabled=true; });
+    setFb('quiz-fb',"Réponse enregistrée.",'neutral');
+    var btn=document.getElementById('quiz-btn'); btn.textContent=(qIdx===QUIZ.length-1)?'Voir le résultat →':'Question suivante →';
+    try{ btn.focus(); }catch(e){}
+  } else { if(qIdx<QUIZ.length-1){ qIdx++; jouerQuiz(); } else finaliser(); }
+}
+function quizSuivant(){ quizAction(); }
+
+var CAT_MSG={
+  division_fraction:"Conserve la première fraction et multiplie par l’inverse de la seconde.",
+  passage_division_multiplication:"Remplace le signe ÷ par × et inverse seulement le diviseur.",
+  simplification_apres:"Multiplie puis simplifie le quotient par le facteur commun.",
+  entier_divise_fraction:"Écris l’entier sur 1, puis multiplie par l’inverse de la fraction.",
+  division_par_un:"Diviser par 1 ne change pas le nombre.",
+  signe_quotient:"Le quotient est négatif lorsque le premier nombre est négatif et le diviseur positif."
+};
+function finaliser(){
+  var total=QUIZ.length, bonnes=quizScore, pct=Math.round(bonnes/total*100), valide=bonnes>=8;
+  document.getElementById('final-score').textContent=bonnes+' / '+total;
+  document.getElementById('final-score').style.color=valide?'var(--green-dark)':'var(--gold-dark)';
+  document.getElementById('final-pct').textContent=pct+'% · seuil de réussite : 80% (8 / 10)';
+  var stat=document.getElementById('final-statut');
+  if(valide){ stat.innerHTML="<span class='miss-pill' style='background:var(--green-l);color:var(--green-dark);'>✓ Compétence validée</span>";
+    document.getElementById('final-msg').innerHTML="Tu sais diviser par une fraction : conserver le premier nombre et multiplier par l’inverse du second."; }
+  else { stat.innerHTML="<span class='miss-pill' style='background:var(--gold-pale);color:var(--gold-dark);'>Compétence à retravailler</span>";
+    document.getElementById('final-msg').innerHTML="Reprends la règle, puis recommence le quiz."; }
+  var box=document.getElementById('final-results'); box.innerHTML='';
+  RESULTS.forEach(function(r,i){
+    var d=document.createElement('div'); d.className='fr-item '+(r.ok?'ok':'no');
+    var corr=r.q.corrHTML?r.q.corrHTML:mathText(r.q.corr);
+    var tip=(!r.ok && r.q.cat && CAT_MSG[r.q.cat])?" <span class='corr'>· "+CAT_MSG[r.q.cat]+"</span>":"";
+    d.innerHTML="<span class='ico'>"+(r.ok?'✓':'✗')+"</span><span><b>Q"+(i+1)+".</b> <span class='corr'>"+r.q.cons+"</span><span class='corr'> — réponse : </span>"+corr+tip+"</span>";
+    box.appendChild(d);
+  });
+  collecterResultats(valide, bonnes, total, pct);
+  allerVers('ecran-quiz','ecran-final');
+  say(valide?"Compétence validée. Tu as obtenu "+bonnes+" sur "+total+".":"Compétence à retravailler. Tu as obtenu "+bonnes+" sur "+total+".");
+}
+
+/* remontée des résultats : objet structuré conservé localement (aucun POST réseau) */
+var DERNIERS_RESULTATS=null;
+function collecterResultats(valide, bonnes, total, pct){
+  try {
+    DERNIERS_RESULTATS={
+      ficheId:FICHE_ID, theme:THEME, niveau:NIVEAU, nom:nom, classe:classe, lycee:lycee,
+      email:email, professeur:prof, emailProf:profMail,
+      score:bonnes, total:total, pourcentage:pct, statut:valide?'validé':'à retravailler',
+      horodatage:new Date().toISOString(),
+      reponses:RESULTS.map(function(r,i){
+        var rec={ question:i+1, type:r.q.type, categorie:r.q.cat||null, reussi:!!r.ok, attendue:String(r.q.corr) };
+        if(r.q.type==='qcm'){ rec.propositionChoisie=r.given; }
+        else { rec.reponseSaisie=r.given; if(r.q.expSignedNum!=null){ rec.quotientAttendu=r.q.expSignedNum+'/'+r.q.expDen; rec.formeIrreductibleExigee=!!r.q.simp; } }
+        return rec;
+      })
+    };
+  } catch(e){ /* la remontée ne doit jamais empêcher l'écran final */ }
+}
+
+/* ════ DÉMARRAGE ════ */
+window.addEventListener('load', function(){ setTimeout(function(){ allerVers('ecran-chargement','ecran-accueil'); }, 650); });
+</script>
+</body>
+</html>
